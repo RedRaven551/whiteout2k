@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Whiteout 2K">
 <meta name="theme-color" content="#ff5a1f">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +29,7 @@
 * { box-sizing: border-box; margin: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--hot); }
 body {
-  position: fixed; inset: 0; color: var(--ink); touch-action: manipulation;
+  position: relative; width: 100%; color: var(--ink); touch-action: manipulation;   /* not fixed: iOS can offset taps on a fixed page */
   font: 500 1.05rem/1.25 'Saira Condensed', 'Roboto Condensed', 'Arial Narrow', 'Whiteout Fallback', Arial, sans-serif;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
@@ -446,6 +447,20 @@ body[data-device=touch] #touch { visibility: visible; pointer-events: auto; }
   @keyframes intro { 0% { opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes toast { 0% { opacity: 0; } 5% { opacity: 1; } 93% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+/* ------------------------------------------------ control test and tap calibration */
+.pill { pointer-events: auto; cursor: pointer; position: relative; } .pill::after { content: ''; position: absolute; inset: -.6rem -.3rem; }
+.test { margin-left: auto; font-size: 1.15rem; padding: 0 1rem; }
+.checks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem 2rem; align-content: start; }
+.checks h2 { font-size: 1.5rem; } .checks p, .checks ol { margin-top: .4rem; font-size: 1rem; } .checks ol { padding-left: 1.3rem; }
+.checks .btn { margin-top: .7rem; width: max-content; max-width: 100%; }
+.padstate, .tapstate { font-weight: 900; font-size: 1.15rem !important; color: var(--hot2); } .padstate.good { color: #17793b; }
+.checks .detail { font-size: max(13px, .85rem); color: #4b5c68; overflow-wrap: anywhere; }
+#padfocus { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; pointer-events: none; }
+#aim { position: absolute; inset: 0; z-index: 50; background: var(--ink); color: #fff; touch-action: none; }
+#aim p { position: absolute; left: 0; right: 0; top: calc(var(--st) + .6rem); text-align: center; font-weight: 900; font-size: 1.4rem; pointer-events: none; }
+#aim i { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 4px solid var(--hot); pointer-events: none; background: linear-gradient(#fff, #fff) 50% / 2px 100% no-repeat, linear-gradient(#fff, #fff) 50% / 100% 2px no-repeat; }
+@media (orientation: portrait) { .checks { grid-template-columns: minmax(0, 1fr); } }
 
 </style>
 </head>
@@ -2167,7 +2182,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       resetPlay();
     },
     setOpts(o) { Object.assign(Input.opts, o); },
-    poll, rumble, bindTouch, setDevice, systemBack
+    poll, rumble, bindTouch, setDevice, systemBack, diag,
+    tapFix: { x: 0, y: 0 }         // pixels to add to every touch, set by the tap calibration
   };
 
   function resetPlay() {
@@ -2249,9 +2265,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     try {
       const l = navigator.getGamepads ? navigator.getGamepads() : [];
       const out = [];
-      for (let i = 0; i < (l ? l.length : 0); i++) if (l[i] && l[i].connected !== false && l[i].buttons && l[i].buttons.length > 3 && l[i].axes && l[i].axes.length > 1) out.push(l[i]);
+      for (let i = 0; i < (l ? l.length : 0); i++) if (l[i] && l[i].connected !== false && l[i].buttons && l[i].buttons.length > 1 && l[i].axes) out.push(l[i]);
       return out;
     } catch (e) { return []; }     // blocked by the frame's permissions
+  }
+  // Listening for the event is what makes some browsers start watching for controllers.
+  for (const t of ['gamepadconnected', 'gamepaddisconnected']) addEventListener(t, () => {});
+  // What the browser really reports, for the control test screen.
+  function diag() {
+    const d = { api: !!navigator.getGamepads, blocked: false, pads: [], down: [], x: 0, y: 0 };
+    try { navigator.getGamepads(); } catch (e) { d.blocked = true; }
+    for (const p of listPads()) d.pads.push({ id: String(p.id || 'no name'), mapping: p.mapping || 'none', buttons: p.buttons.length, axes: p.axes.length });
+    const names = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick', 'Right stick', 'Up', 'Down', 'Left', 'Right', 'Xbox'];
+    if (Input.padConnected) { for (let i = 0; i < 17; i++) if (now[i] > 0.5) d.down.push(names[i]); d.x = stick.x; d.y = -stick.y; }
+    return d;
   }
   function btn(p, i) {
     const b = p.buttons[i];
@@ -2414,58 +2441,57 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function bindTouch(els) {
     T = els;
     const L = els.layer;
-    L.addEventListener('pointerdown', onDown);
-    L.addEventListener('pointermove', onMove);
+    L.addEventListener('pointerdown', e => onDown(e, e.clientX + Input.tapFix.x, e.clientY + Input.tapFix.y));
+    L.addEventListener('pointermove', e => onMove(e, e.clientX + Input.tapFix.x, e.clientY + Input.tapFix.y));
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) L.addEventListener(t, onUp);
     for (const t of ['touchstart', 'touchmove']) L.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     if (els.pause) els.pause.addEventListener('click', e => { e.preventDefault(); requestPause(); });
   }
-  function onDown(e) {
+  function onDown(e, cx, cy) {
     if (mode !== 'play' || e.pointerType === 'mouse') return;
     e.preventDefault();
     setDevice('touch');
     try { T.layer.setPointerCapture(e.pointerId); } catch (_) {}
     const box = T.layer.getBoundingClientRect();
-    const px = e.clientX - box.left, onStickSide = Input.opts.swap ? px > box.width * 0.54 : px < box.width * 0.46;
+    const px = cx - box.left, onStickSide = Input.opts.swap ? px > box.width * 0.54 : px < box.width * 0.46;
     if (onStickSide) {
       if (touch.stickId !== null) return;
       const base = T.stick.offsetWidth || 120;
       touch.stickId = e.pointerId; touch.r = base * 0.42;
-      touch.ox = clamp(e.clientX, base * 0.4, innerWidth - base * 0.4);
-      touch.oy = clamp(e.clientY, base * 0.4, innerHeight - base * 0.4);
+      touch.ox = cx; touch.oy = cy;                    // exactly under the thumb, even at the screen's edge
       const home = T.stickHome || (T.stickHome = {});
       T.stick.style.transform = 'none';
       const r = T.stick.getBoundingClientRect(); home.x = r.left + r.width / 2; home.y = r.top + r.height / 2;
       T.stick.classList.add('held');
-      moveStick(e);
+      moveStick(cx, cy);
       return;
     }
     let best = null, bd = 1e9;
     for (const name of ['jump', 'action', 'tuck']) {
-      const r = T[name].getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) - r.width / 2;
+      const r = T[name].getBoundingClientRect(), d = Math.hypot(cx - r.left - r.width / 2, cy - r.top - r.height / 2) - r.width / 2;
       if (d < bd) { bd = d; best = name; }
     }
     if (!best || bd > 70) return;
-    touch.held.set(e.pointerId, { name: best, x: e.clientX, y: e.clientY });
+    touch.held.set(e.pointerId, { name: best, x: cx, y: cy });
     T[best].classList.add('held');
     if (best === 'action') {
       if (Input.air) { touch.grab = GRABS[touch.cycle++ % 3]; touch.boost = false; } else { touch.boost = true; touch.grab = null; }
     }
   }
-  function onMove(e) {
-    if (e.pointerId === touch.stickId) { moveStick(e); return; }
+  function onMove(e, cx, cy) {
+    if (e.pointerId === touch.stickId) { moveStick(cx, cy); return; }
     const h = touch.held.get(e.pointerId);
     if (h && h.name === 'action' && touch.grab) {      // drag left, up or right to choose the grab
-      const dx = e.clientX - h.x, dy = e.clientY - h.y;
+      const dx = cx - h.x, dy = cy - h.y;
       if (Math.hypot(dx, dy) > 22) touch.grab = -dy > Math.abs(dx) ? 'y' : dx < 0 ? 'x' : 'b';
     }
   }
-  function moveStick(e) {
-    let dx = e.clientX - touch.ox, dy = e.clientY - touch.oy;
+  function moveStick(cx, cy) {
+    let dx = cx - touch.ox, dy = cy - touch.oy;
     const m = Math.hypot(dx, dy), max = touch.r;
     if (m > max * 1.25) {                              // the base follows a thumb that wanders
       const k = (m - max * 1.25) / m; touch.ox += dx * k; touch.oy += dy * k;
-      dx = e.clientX - touch.ox; dy = e.clientY - touch.oy;
+      dx = cx - touch.ox; dy = cy - touch.oy;
     }
     const mm = Math.hypot(dx, dy) || 1, k = Math.min(1, mm / max), dead = 0.1, v = k > dead ? (k - dead) / (1 - dead) : 0;
     touch.x = dx / mm * v; touch.y = -dy / mm * v;
@@ -2563,6 +2589,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const s = e.target.closest && e.target.closest('.screen');
     if (e.touches.length > 1 || !s || s.scrollHeight <= s.clientHeight + 1) e.preventDefault();
   }, { passive: false });
+
+  // iOS can leave the page scrolled a little after a rotation, which makes taps land beside what is drawn. Keep it at the top.
+  function pin() {
+    const v = globalThis.visualViewport;
+    if (scrollX || scrollY || (v && v.scale <= 1.01 && (v.offsetTop || v.offsetLeft))) scrollTo(0, 0);
+    for (const e of [document.documentElement, document.body]) if (e && (e.scrollTop || e.scrollLeft)) e.scrollTop = e.scrollLeft = 0;
+  }
+  for (const t of ['scroll', 'resize', 'pageshow']) addEventListener(t, pin, { passive: true });
+  addEventListener('orientationchange', () => { for (const ms of [0, 150, 400, 900]) setTimeout(pin, ms); });
+  if (globalThis.visualViewport) for (const t of ['scroll', 'resize']) visualViewport.addEventListener(t, pin);
 
   globalThis.Input = Input;
 })();
@@ -7499,7 +7535,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const sfx = (n, o) => { try { if (globalThis.AudioSys) AudioSys.sfx(n, o); } catch (e) {} };
 
   // Same names as Game.save.opts, plus rivalPick: the rival row's choice, since Game stores the rival that Random turned into.
-  const DEFAULT_OPTS = { music: 0.7, sfx: 0.8, display: 'sharp', shake: true, vibrate: true, sens: 1, invert: false, swap: false, rivalPick: 'random' };
+  const DEFAULT_OPTS = { tapP: [0, 0], tapL: [0, 0], music: 0.7, sfx: 0.8, display: 'sharp', shake: true, vibrate: true, sens: 1, invert: false, swap: false, rivalPick: 'random' };
   const DEFAULT_LAST = { mode: 'race', char: 'jett', board: 'burner', map: 'pine', diff: 'easy', rival: 'random' };
 
   // ---------------------------------------------------------------- saved settings (Game.save is the owner)
@@ -7696,9 +7732,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     sec('how', `${head('How to play')}<div class="paper"><div class="seg tabs" data-group="how" role="radiogroup" aria-label="Controls for">${[['pad', 'Controller'], ['touch', 'Touch'], ['key', 'Keyboard']].map(t => `<button class="opt f" role="radio" data-val="${t[0]}">${t[1]}</button>`).join('')}</div>
       <dl class="moves"></dl><p class="tips">Let go of Jump at the lip for the biggest air. Drop your grab and point downhill before you land.</p></div>`);
 
-    sec('opts', `${head('Options')}<div class="paper rows">${OPTIONS.map((o, i) => `<div class="row f" data-opt="${o.k}" role="group" aria-label="${o.label}" tabindex="-1"><span class="lab">${o.label}</span>${o.range
+    sec('opts', `${head('Options').replace('</header>', '<button class="btn f test" data-act="check"><span>Test controls</span></button></header>')}<div class="paper rows">${OPTIONS.map((o, i) => `<div class="row f" data-opt="${o.k}" role="group" aria-label="${o.label}" tabindex="-1"><span class="lab">${o.label}</span>${o.range
       ? `<span class="range" data-range="${o.k}">${'<i></i>'.repeat(10)}</span>`
       : `<span class="vals">${o.vals.map((v, j) => `<button tabindex="-1" data-set="${i},${j}">${v[1]}</button>`).join('')}</span>`}</div>`).join('')}</div>`);
+
+    sec('check', `${head('Test controls')}<div class="paper checks">
+      <div><h2>Controller</h2><p class="padstate" role="status"></p><p class="padlive"></p>
+        <ol><li>Tap Find controller.</li><li>Press A on the controller. iPhones hide it until you do.</li><li>Still nothing? Turn it off and on, and check it says Connected in Settings, Bluetooth.</li></ol>
+        ${btn('find', 'Find controller', 'go')}</div>
+      <div><h2>Touch</h2><p class="tapstate"></p><p>If taps land beside your finger, tap the three targets and the game will correct for it.</p>
+        ${btn('aim', 'Fix tap position', 'go')}<p class="detail"></p></div>
+      <input id="padfocus" readonly inputmode="none" tabindex="-1" aria-hidden="true"></div>`);
 
     sec('load', `<div class="loadart"></div><div class="loadslab"><h1></h1><p class="versus"></p><span class="boot-bar">${'<i></i>'.repeat(12)}</span><p class="tip"></p></div>`);
     sec('results', `<div class="outcome"><div class="placebox"><span class="place"></span><span class="medal"></span></div><div class="band"><h1></h1><p class="sub"></p></div></div>
@@ -7936,7 +7980,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (screen === 'pause') return act('resume');
       if (screen === 'results') return act('quit');
       sfx('back');
-      go(screen === 'opts' ? optsFrom : BACK[screen] || 'main');
+      go(screen === 'opts' ? optsFrom : screen === 'check' ? checkFrom : BACK[screen] || 'main');
       return;
     }
     sfx(name === 'start' ? 'start' : 'ok');
@@ -7944,6 +7988,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     else if (name.startsWith('mode-')) { pick().mode = name.slice(5); persist(); go('rider'); }
     else if (name === 'how') { howTab = null; go('how'); }
     else if (name === 'opts') { optsFrom = screen; go('opts'); }
+    else if (name === 'check') { if (screen !== 'check') { checkFrom = screen; go('check'); } }
+    else if (name === 'find') findPad();
+    else if (name === 'aim') aim();
     else if (name === 'to-board') go('board');
     else if (name === 'to-slope') go('slope');
     else if (name === 'start') start();
@@ -7953,6 +8000,58 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     else if (name === 'quit') { game('quit'); if (screen !== 'main') go('main'); }
     else if (name === 'next') { const i = MAPS.findIndex(m => m.id === (lastCfg ? lastCfg.map : pick().map)); pick().map = MAPS[(i + 1) % MAPS.length].id; start(); }
   }
+  // ---------------------------------------------------------------- control test
+  let checkFrom = 'opts', searching = 0;
+  // iPhones only send controller input to a page that holds keyboard focus. Focusing a field that shows no keyboard claims it.
+  function findPad() {
+    const f = $('#padfocus');
+    try { window.focus(); f.focus({ preventScroll: true }); } catch (e) {}
+    searching = performance.now() + 20000;
+    renderCheck();
+  }
+  const portrait = () => innerHeight > innerWidth;
+  function useTapFix() {
+    const t = save().opts[portrait() ? 'tapP' : 'tapL'], ok = Array.isArray(t) && t.length === 2 && t.every(v => typeof v === 'number' && Math.abs(v) <= 160);
+    Input.tapFix.x = ok ? t[0] : 0; Input.tapFix.y = ok ? t[1] : 0;
+  }
+  function renderCheck() {
+    if (screen !== 'check') return;
+    const s = sec('check'), d = Input.diag(), put = (q, t) => { const e = $(q, s); if (e.textContent !== t) e.textContent = t; };
+    put('.padstate', Input.padConnected ? `Working: ${Input.padName}` : !d.api || d.blocked ? 'This browser is blocking controllers here' : performance.now() < searching ? 'Looking. Press A on the controller now' : 'No controller seen yet');
+    $('.padstate', s).classList.toggle('good', Input.padConnected);
+    put('.padlive', Input.padConnected ? `Pressed: ${d.down.join(', ') || 'nothing'}. Stick: ${d.x.toFixed(1)}, ${d.y.toFixed(1)}` : 'Buttons you press will show here');
+    const f = Input.tapFix;
+    put('.tapstate', f.x || f.y ? `Corrected by ${Math.round(Math.hypot(f.x, f.y))} pixels` : 'No correction in use');
+    const v = globalThis.visualViewport, app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    const os = (navigator.userAgent.match(/OS (\d+[_\d]*) like Mac|Android [\d.]+/) || [''])[0].replace(' like Mac', '').replace(/_/g, '.');
+    put('.detail', `Details for bug reports: ${app ? 'Home Screen' : 'browser'}, ${os || 'computer'}, ${innerWidth}x${innerHeight} of ${screenSize()}, scroll ${Math.round(scrollY)}/${v ? Math.round(v.offsetTop) : 0}, fix ${Math.round(f.x)}/${Math.round(f.y)}, pads ${d.pads.length}${d.pads[0] ? ` (${d.pads[0].mapping}, ${d.pads[0].buttons}b ${d.pads[0].axes}a)` : ''}${d.blocked ? ', blocked' : ''}`);
+  }
+  const screenSize = () => `${globalThis.screen.width}x${globalThis.screen.height}`;
+  // Three targets. The middle one of the three misses becomes the correction, so one careless tap does not matter.
+  function aim() {
+    if ($('#aim')) return;
+    const spots = [[0.5, 0.5], [0.25, 0.3], [0.75, 0.72]], miss = [], box = document.createElement('div');
+    box.id = 'aim'; box.innerHTML = '<p></p><i></i>'; document.body.append(box);
+    const dot = $('i', box), text = $('p', box), wide = innerWidth, tall = innerHeight;
+    const close = () => { box.remove(); removeEventListener('resize', close); tapLock = performance.now() + 500; };
+    const show = () => { const [x, y] = spots[miss.length]; dot.style.left = x * 100 + '%'; dot.style.top = y * 100 + '%'; text.textContent = `Tap the centre of the target. ${miss.length + 1} of 3`; };
+    box.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      const r = dot.getBoundingClientRect();
+      miss.push([r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY]); sfx('move');
+      if (miss.length < 3) return show();
+      const mid = i => miss.map(m => m[i]).sort((a, b) => a - b)[1], x = mid(0), y = mid(1), far = Math.hypot(x, y);
+      const steady = miss.filter(m => Math.hypot(m[0] - x, m[1] - y) < 45).length > 1;
+      close();
+      if (!steady || far > 160) { toast('Those taps were too far apart. Try again'); return; }
+      save().opts[tall > wide ? 'tapP' : 'tapL'] = far < 9 ? [0, 0] : [Math.round(x), Math.round(y)];
+      persist(); useTapFix(); renderCheck(); sfx('ok');
+      toast(far < 9 ? 'Your taps are already accurate' : 'Tap position fixed');
+    });
+    addEventListener('resize', close);
+    show();
+  }
+
   function start() {
     const l = pick();
     let rival = save().opts.rivalPick;
@@ -8011,8 +8110,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     unlock();
     if (e.detail === 0 && e.isTrusted && Input.last !== 'touch') return;   // key presses are handled by Input
     if (performance.now() < Math.max(lockUntil, tapLock)) return;            // tapLock: the second half of a double tap
-    const t = e.target.closest('[data-set],[data-val],[data-act]');
-    if (!t || !t.closest('.screen.show')) return;
+    const fix = Input.tapFix, at = (fix.x || fix.y) && e.detail ? document.elementFromPoint(e.clientX + fix.x, e.clientY + fix.y) || e.target : e.target;
+    const t = at.closest('[data-set],[data-val],[data-act]');
+    if (!t || !t.closest('.screen.show, #foot')) return;
     if (t.dataset.set) { const [i, j] = t.dataset.set.split(',').map(Number); save().opts[OPTIONS[i].k] = OPTIONS[i].vals[j][0]; optChanged(OPTIONS[i].k); focus(t.closest('.f'), true); return; }
     const g = t.closest('[data-group]');
     if (g) { sfx('move'); choose(g.dataset.group, t.dataset.val); focus(t, true); return; }
@@ -8022,7 +8122,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function bindRanges() {
     $$('[data-range]').forEach(r => {
       let id = null;
-      const set = e => { const b = r.getBoundingClientRect(), v = clamp(Math.ceil((e.clientX - b.left) / b.width * 10), 0, 10) / 10, k = r.dataset.range; if (save().opts[k] !== v) { save().opts[k] = v; optChanged(k); } };
+      const set = e => { const b = r.getBoundingClientRect(), v = clamp(Math.ceil((e.clientX + Input.tapFix.x - b.left) / b.width * 10), 0, 10) / 10, k = r.dataset.range; if (save().opts[k] !== v) { save().opts[k] = v; optChanged(k); } };
       r.addEventListener('pointerdown', e => { id = e.pointerId; try { r.setPointerCapture(id); } catch (_) {} focus(r.closest('.f'), true); set(e); });
       r.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
       for (const t of ['pointerup', 'pointercancel']) r.addEventListener(t, () => { id = null; });
@@ -8035,7 +8135,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const playing = name === 'hud';
     document.body.dataset.screen = name;
     if (name === 'rider') renderRider(); else if (name === 'board') renderBoard(); else if (name === 'slope') renderSlope();
-    else if (name === 'how') renderHow(); else if (name === 'opts') renderOpts();
+    else if (name === 'how') renderHow(); else if (name === 'opts') renderOpts(); else if (name === 'check') renderCheck();
     else if (name === 'load') { if (data) lastCfg = data; if (was !== 'load') { renderLoad(data); wipe(); } }
     else if (name === 'results') renderResults(data || {});
     if (cur) { cur.classList.remove('cur'); cur = null; }
@@ -8111,7 +8211,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const st = globalThis.Game && Game.stage;
     if (!st) return;
     const kind = { title: 'title', main: 'title', rider: 'rider', board: 'board', results: 'results' }[screen] || 'none';
-    if (screen === 'hud' || screen === 'load' || screen === 'pause' || (screen === 'opts' && optsFrom === 'pause')) return;
+    if (screen === 'hud' || screen === 'load' || screen === 'pause' || (screen === 'opts' && optsFrom === 'pause') || (screen === 'check' && globalThis.Game && Game.state === 'pause')) return;
     try {
       st.show(kind, { char: by(CHARS, pick().char), board: by(BOARDS, pick().board), mood });
       st.layout(innerWidth, innerHeight, stageRect());
@@ -8134,7 +8234,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const dev = Input.last, hints = HINTS[screen] || [];
     document.body.dataset.device = dev;
     const one = h => `<span>${dev === 'pad' ? h[0].split(' ').map(glyph).join('') : h[1].split(' ').map(keycap).join('')}${h[2]}</span>`;
-    const pill = PILL_ON.includes(screen) ? `<div class="pill ${Input.padConnected ? 'on' : ''}">${ICON.pad}<span>${Input.padConnected ? esc(Input.padName) : 'Press any button on your controller'}</span></div>` : '';
+    const pill = PILL_ON.includes(screen) ? `<div class="pill ${Input.padConnected ? 'on' : ''}" data-act="check">${ICON.pad}<span>${Input.padConnected ? esc(Input.padName) : 'Press any button on your controller'}</span></div>` : '';
     const html = `<div class="hints">${dev === 'touch' ? '' : hints.map(one).join('')}</div>${pill}`;
     const f = $('#foot'); if (f._html !== html) { f._html = html; f.innerHTML = html; }
     const bk = $('.boost .key'); if (bk) bk.innerHTML = dev === 'touch' ? '' : dev === 'pad' ? glyph('RB') : keycap('E');
@@ -8295,6 +8395,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (screen === 'pause') setNote();
     };
     setInterval(soundPill, 1000);
+    setInterval(renderCheck, 100);
+    useTapFix(); addEventListener('resize', useTapFix);
     document.addEventListener('click', onClick);
     for (const t of ['pointerdown', 'pointerup', 'touchend', 'keydown']) document.addEventListener(t, unlock, { passive: true });
     let rz = 0;
