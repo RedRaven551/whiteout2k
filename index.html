@@ -23,6 +23,8 @@
   --sl: max(env(safe-area-inset-left), 1rem); --sr: max(env(safe-area-inset-right), 1rem);
   --st: max(env(safe-area-inset-top), .7rem); --sb: max(env(safe-area-inset-bottom), .7rem);
   --foot: 1.9rem; --lean: -10deg;
+  /* Dark edge and soft halo: keeps bare words readable over white snow and dark trees alike. */
+  --halo: .05em .05em 0 var(--ink), -.05em -.05em 0 var(--ink), .05em -.05em 0 var(--ink), -.05em .05em 0 var(--ink), 0 0 .3em var(--ink), 0 0 .7em #14202bb0;
   font-size: clamp(13.6px, min(100vw / 844, 100vh / 390) * 16, 30px);
 }
 @media (orientation: portrait) { :root { font-size: clamp(13.6px, min(100vw / 390, 100vh / 780) * 16, 28px); } }
@@ -309,15 +311,16 @@ kbd { font: inherit; font-weight: 900; display: inline-block; padding: .06em .4e
 .slide.on { display: flex; } .slide b { padding: 0 .8rem; } .slide span { background: #fff; color: var(--ink); padding: 0 .8rem; min-width: 5rem; text-align: center; }
 .slide.near { background: #d6281e; } .slide.near b { animation: glow .22s infinite alternate; }
 
-.trick { left: 0; right: 0; top: 33%; display: grid; justify-items: center; opacity: 0; }
-.trick strong { font-weight: 900; font-size: 2.7rem; line-height: 1.1; background: var(--hot); padding: 0 1.3rem; transform: skewX(var(--lean)); white-space: nowrap; width: max-content; text-align: center; }
-.trick .tp { font-weight: 900; font-size: 1.75rem; line-height: 1.2; background: var(--ink); padding: 0 1rem; transform: skewX(var(--lean)) translate3d(1.6rem, 0, 0); display: flex; gap: .7rem; }
-.trick em { font-style: normal; font-weight: 700; font-size: 1.2rem; align-self: center; } .trick[data-q=perfect] em { color: #7be9f5; } .trick[data-q=sketchy] em { color: #ffb391; }
-.trick[data-q=sketchy] strong { background: #6b7a86; } .trick.nopts .tp { display: none; }
-.trick.run { animation: trick 1.9s both; }
-@keyframes trick { 0% { opacity: 0; transform: translate3d(0, 1.2rem, 0) scale(1.4); } 9% { opacity: 1; transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate3d(0, -1rem, 0); } }
-.combo { left: 0; right: 0; top: calc(33% - 2.3rem); text-align: center; font-weight: 900; font-size: 1.5rem; opacity: 0; text-shadow: .09em .09em 0 var(--ink), -.04em -.04em 0 var(--ink), .09em -.04em 0 var(--ink), -.04em .09em 0 var(--ink); }
-.combo.on { opacity: 1; }
+/* Pop-ups have no box behind them and sit in the sky under the progress bar, clear of the course ahead. */
+.trick { left: 0; right: 0; top: calc(var(--st) + 6.15rem); display: grid; justify-items: center; opacity: 0; text-shadow: var(--halo); }
+.trick strong { font-weight: 900; font-size: 1.5rem; line-height: 1.1; transform: skewX(var(--lean)); white-space: nowrap; width: max-content; text-align: center; }
+.trick .tp { font-weight: 900; font-size: 1.25rem; line-height: 1.15; color: #ffd23f; transform: skewX(var(--lean)); display: flex; gap: .5rem; }
+.trick em { font-style: normal; font-weight: 700; font-size: 1.05rem; align-self: center; } .trick[data-q=perfect] em { color: #7be9f5; } .trick[data-q=sketchy] em { color: #ffb391; }
+.trick[data-q=sketchy] strong { color: #d3e2e8; } .trick.nopts .tp { display: none; }
+.trick.run { animation: trick 1.7s both; }
+@keyframes trick { 0% { opacity: 0; transform: translate3d(0, .5rem, 0) scale(1.15); } 9% { opacity: .88; transform: none; } 75% { opacity: .88; transform: none; } 100% { opacity: 0; transform: translate3d(0, -.6rem, 0); } }
+.combo { left: 0; right: 0; top: calc(var(--st) + 4.95rem); text-align: center; font-weight: 900; font-size: 1.1rem; line-height: 1.1; opacity: 0; text-shadow: var(--halo); }
+.combo.on { opacity: .88; }
 
 .count { left: 0; right: 0; top: 14%; text-align: center; pointer-events: none; }
 .count span { display: inline-block; font-weight: 900; font-size: 11rem; line-height: 1; padding: 0 .16em; transform: skewX(var(--lean)); text-shadow: .03em .03em 0 var(--ink), .055em .055em 0 var(--ink), -.02em -.02em 0 var(--ink), .03em -.02em 0 var(--ink), -.02em .03em 0 var(--ink); }
@@ -327,14 +330,15 @@ kbd { font: inherit; font-weight: 900; display: inline-block; padding: .06em .4e
 
 .intro { left: 0; right: 0; top: 24%; display: grid; justify-items: center; opacity: 0; }
 .intro.run { animation: intro 3.6s both; } .intro.off { display: none; }
-.intro strong { font-weight: 900; font-size: 4rem; line-height: 1.05; background: var(--hot); padding: 0 1.6rem; transform: skewX(var(--lean)); white-space: nowrap; }
-.intro span { font-weight: 700; font-size: 1.25rem; line-height: 1.25; background: var(--ink); padding: .2rem 1.1rem .25rem; max-width: 92vw; text-align: center; text-wrap: balance; transform: skewX(var(--lean)); }
+.intro strong { font-weight: 900; font-size: 3.4rem; line-height: 1.05; text-shadow: var(--halo); transform: skewX(var(--lean)); white-space: nowrap; }
+.intro span { font-weight: 700; font-size: 1.25rem; line-height: 1.25; text-shadow: var(--halo); max-width: 92vw; text-align: center; text-wrap: balance; transform: skewX(var(--lean)); }
 @keyframes intro { 0% { opacity: 0; transform: translate3d(-3rem, 0, 0); } 8% { opacity: 1; transform: none; } 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate3d(3rem, 0, 0); } }
 
 #toasts { position: absolute; z-index: 6; pointer-events: none; left: calc(var(--sl) + .3rem); top: calc(var(--st) + 7.6rem); display: grid; gap: .4rem; justify-items: start; }
 body:not([data-screen=hud]) #toasts { left: 50%; top: var(--st); transform: translateX(-50%); }
 .toast { background: #fff; color: var(--ink); padding: .3rem 1rem .35rem; transform: skewX(var(--lean)); box-shadow: -.45rem 0 0 var(--aqua); font-size: 1.05rem; line-height: 1.15; animation: toast 4.2s both; display: flex; flex-direction: column-reverse; max-width: 23rem; }
 .toast b { font-weight: 900; font-size: 1.25rem; }
+[data-screen=hud] .toast { background: none; box-shadow: none; color: #fff; text-shadow: var(--halo); padding: 0 .3rem; font-size: .95rem; } [data-screen=hud] .toast b { font-size: 1.15rem; }
 @keyframes toast { 0% { opacity: 0; transform: translate3d(-4rem, 0, 0) skewX(var(--lean)); } 5% { opacity: 1; transform: skewX(var(--lean)); } 93% { opacity: 1; transform: skewX(var(--lean)); } 100% { opacity: 0; transform: translate3d(-2rem, 0, 0) skewX(var(--lean)); } }
 .pausebtn { right: calc(var(--sr) + .2rem); top: var(--st); width: max(3.2rem, 48px); height: max(3rem, 46px); background: var(--ink); color: #fff; display: grid; place-items: center; transform: skewX(var(--lean)); pointer-events: auto; }
 .pausebtn::after { content: ''; position: absolute; inset: -.7rem; } .pausebtn svg { width: 1.4rem; }
@@ -415,7 +419,7 @@ body[data-device=touch] #touch { visibility: visible; pointer-events: auto; }
   .course { left: calc(var(--sl) + 1.4rem); right: calc(var(--sr) + 5.6rem); }
   .hl { top: calc(var(--st) + 5rem); } .pts .num { font-size: 2.3rem; }
   [data-device] .meter { top: calc(var(--st) + 5rem); bottom: auto; right: calc(var(--sr) + .3rem); width: 10.4rem; padding: .1rem .8rem .55rem; } [data-device] .spd .num { font-size: 3.1rem; } [data-device] .boost > b { display: none; }
-  .slide { left: auto; right: calc(var(--sr) + .3rem); bottom: auto; top: calc(var(--st) + 10.1rem); transform: skewX(var(--lean)); } [data-screen=hud] #toasts { top: calc(var(--st) + 12.8rem); } .trick { top: 40%; } .combo { top: calc(40% - 2.3rem); } .intro { top: 26%; } .intro strong { font-size: 3rem; } .count { top: 28%; }
+  .slide { left: auto; right: calc(var(--sr) + .3rem); bottom: auto; top: calc(var(--st) + 10.1rem); transform: skewX(var(--lean)); } [data-screen=hud] #toasts { top: calc(var(--st) + 16.6rem); } .trick { top: calc(var(--st) + 13.2rem); } .combo { top: calc(var(--st) + 12rem); } .intro { top: 26%; } .intro strong { font-size: 3rem; } .count { top: 28%; }
   .stick { bottom: calc(var(--sb) + 2.4rem); left: calc(var(--sl) + .2rem); } .swap .stick { right: calc(var(--sr) + .2rem); }
   .jump { width: 6.8rem; height: 6.8rem; right: calc(var(--sr) + .1rem); bottom: calc(var(--sb) + 2.6rem); } .action { width: 5.4rem; height: 5.4rem; right: calc(var(--sr) + 6.9rem); bottom: calc(var(--sb) + 1.2rem); } .tuck { right: calc(var(--sr) + .6rem); bottom: calc(var(--sb) + 10.2rem); }
   .swap .jump { left: calc(var(--sl) + .1rem); } .swap .action { left: calc(var(--sl) + 6.9rem); } .swap .tuck { left: calc(var(--sl) + .6rem); }
@@ -442,7 +446,7 @@ body[data-device=touch] #touch { visibility: visible; pointer-events: auto; }
   .screen, .screen.show, #art svg { transition: none; } .btn.cur svg, .press .prompt, .boost.ready .segs, .slide.near b { animation: none !important; } #wipe { display: none; }
   .hl, .course { transition: none; } .pre .hl, .pre .course { transform: none; }
   .pop { animation: none; }
-  @keyframes trick { 0% { opacity: 0; } 9% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes trick { 0% { opacity: 0; } 9% { opacity: .88; } 75% { opacity: .88; } 100% { opacity: 0; } }
   @keyframes count { 0% { opacity: 0; } 16% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes intro { 0% { opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes toast { 0% { opacity: 0; } 5% { opacity: 1; } 93% { opacity: 1; } 100% { opacity: 0; } }
@@ -8374,13 +8378,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function fitTrick() {
     const s = H.tn, rem = parseFloat(getComputedStyle(document.documentElement).fontSize), note = innerWidth > innerHeight && H.toasts.firstChild;
     s.style.cssText = '';
-    const news = H.toasts.firstChild, box = H.toasts;      // upright phones have no room beside it: the trick matters more
-    if (news && !note && box.offsetTop + box.offsetHeight > H.trick.offsetTop - rem * 2.3) news.remove();
     const room = Math.max(innerWidth * 0.4, note ? innerWidth - 2 * (H.toasts.offsetLeft + note.offsetWidth + rem * 1.2) : innerWidth - rem * 2.4), need = s.offsetWidth;
     if (need <= room) return;
-    const px = 2.7 * rem * room / need;
-    if (px >= 1.45 * rem) s.style.fontSize = (px * 0.98).toFixed(1) + 'px';
-    else s.style.cssText = `font-size:1.45rem;white-space:normal;text-wrap:balance;max-width:${Math.round(room)}px`;
+    const px = 1.5 * rem * room / need;
+    if (px >= 1.15 * rem) s.style.fontSize = (px * 0.98).toFixed(1) + 'px';
+    else s.style.cssText = `font-size:1.15rem;white-space:normal;text-wrap:balance;max-width:${Math.round(room)}px`;
   }
   function count(n) {
     H.intro.classList.add('off');
