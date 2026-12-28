@@ -2183,7 +2183,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     },
     setOpts(o) { Object.assign(Input.opts, o); },
     poll, rumble, bindTouch, setDevice, systemBack, diag,
-    tapFix: { x: 0, y: 0 }         // pixels to add to every touch, set by the tap calibration
+    aim: { x: 0, y: 0 },           // set by the tap calibration
+    // Pixels to add to every touch: the player's calibration, or the shift iOS admits to and will not undo.
+    get tapFix() { return { x: Input.aim.x, y: Input.aim.y || Input.heal.off }; }
   };
 
   function resetPlay() {
@@ -2590,15 +2592,47 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (e.touches.length > 1 || !s || s.scrollHeight <= s.clientHeight + 1) e.preventDefault();
   }, { passive: false });
 
-  // iOS can leave the page scrolled a little after a rotation, which makes taps land beside what is drawn. Keep it at the top.
-  function pin() {
+  // iOS bug (bugs.webkit.org 322083, 336513, 337648): a sideways Home Screen app can keep the upright status bar's height,
+  // so taps land about 59 points above the finger. Rewriting the viewport tag makes iOS measure the screen again.
+  const Heal = Input.heal = { tries: 0, count: 0, busy: false, off: 0 };
+  const home = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  function shifted() {             // pixels the page is out of place, 0 when all is well
     const v = globalThis.visualViewport;
-    if (scrollX || scrollY || (v && v.scale <= 1.01 && (v.offsetTop || v.offsetLeft))) scrollTo(0, 0);
+    if (v && v.scale > 1.01) return 0;
+    const up = Math.min(v ? v.offsetTop : 0, v ? v.pageTop : 0, scrollY);
+    return up < -4 ? -up : 0;
+  }
+  function squeezed() {            // the same leftover strip, missing from the page's height instead
+    const lost = innerHeight - document.documentElement.clientHeight;
+    if (lost > 4) return true;
+    const gap = Math.min(screen.width, screen.height) - innerHeight;
+    return /iPhone/.test(navigator.userAgent) && home() && innerWidth > innerHeight && gap > 30 && gap < 110;
+  }
+  function pin() {
+    if (scrollX || scrollY || (globalThis.visualViewport && visualViewport.scale <= 1.01 && (visualViewport.offsetTop || visualViewport.offsetLeft))) scrollTo(0, 0);
     for (const e of [document.documentElement, document.body]) if (e && (e.scrollTop || e.scrollLeft)) e.scrollTop = e.scrollLeft = 0;
   }
-  for (const t of ['scroll', 'resize', 'pageshow']) addEventListener(t, pin, { passive: true });
-  addEventListener('orientationchange', () => { for (const ms of [0, 150, 400, 900]) setTimeout(pin, ms); });
-  if (globalThis.visualViewport) for (const t of ['scroll', 'resize']) visualViewport.addEventListener(t, pin);
+  function heal() {
+    if (Heal.busy || document.hidden) return;
+    pin();
+    const off = shifted();
+    if (!off && !squeezed()) { Heal.off = 0; Heal.tries = 0; return; }
+    if (Heal.tries >= 5) { Heal.off = off; return; }          // it will not move: shift the taps to match instead
+    const m = document.querySelector('meta[name=viewport]');
+    if (!m) return;
+    const want = 'width=device-width, initial-scale=1, viewport-fit=cover';
+    Heal.busy = true; Heal.tries++; Heal.count++;
+    m.setAttribute('content', want.replace('cover', 'auto'));
+    setTimeout(() => { m.setAttribute('content', want); setTimeout(() => { Heal.busy = false; heal(); }, 450); }, 60);
+  }
+  const again = () => { Heal.tries = 0; for (const ms of [0, 250, 700, 1500]) setTimeout(heal, ms); };
+  for (const t of ['pageshow', 'orientationchange', 'focus']) addEventListener(t, again);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
+  addEventListener('scroll', heal, { passive: true });
+  addEventListener('resize', () => setTimeout(heal, 120));
+  if (globalThis.visualViewport) for (const t of ['scroll', 'resize']) visualViewport.addEventListener(t, heal);
+  setInterval(heal, 1000);
+  again();
 
   globalThis.Input = Input;
 })();
@@ -7535,7 +7569,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const sfx = (n, o) => { try { if (globalThis.AudioSys) AudioSys.sfx(n, o); } catch (e) {} };
 
   // Same names as Game.save.opts, plus rivalPick: the rival row's choice, since Game stores the rival that Random turned into.
-  const DEFAULT_OPTS = { tapP: [0, 0], tapL: [0, 0], music: 0.7, sfx: 0.8, display: 'sharp', shake: true, vibrate: true, sens: 1, invert: false, swap: false, rivalPick: 'random' };
+  const DEFAULT_OPTS = { aimP: [0, 0], aimL: [0, 0], music: 0.7, sfx: 0.8, display: 'sharp', shake: true, vibrate: true, sens: 1, invert: false, swap: false, rivalPick: 'random' };
   const DEFAULT_LAST = { mode: 'race', char: 'jett', board: 'burner', map: 'pine', diff: 'easy', rival: 'random' };
 
   // ---------------------------------------------------------------- saved settings (Game.save is the owner)
@@ -8011,8 +8045,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   const portrait = () => innerHeight > innerWidth;
   function useTapFix() {
-    const t = save().opts[portrait() ? 'tapP' : 'tapL'], ok = Array.isArray(t) && t.length === 2 && t.every(v => typeof v === 'number' && Math.abs(v) <= 160);
-    Input.tapFix.x = ok ? t[0] : 0; Input.tapFix.y = ok ? t[1] : 0;
+    const t = save().opts[portrait() ? 'aimP' : 'aimL'], ok = Array.isArray(t) && t.length === 2 && t.every(v => typeof v === 'number' && Math.abs(v) <= 160);
+    Input.aim.x = ok ? t[0] : 0; Input.aim.y = ok ? t[1] : 0;
   }
   function renderCheck() {
     if (screen !== 'check') return;
@@ -8024,7 +8058,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     put('.tapstate', f.x || f.y ? `Corrected by ${Math.round(Math.hypot(f.x, f.y))} pixels` : 'No correction in use');
     const v = globalThis.visualViewport, app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
     const os = (navigator.userAgent.match(/OS (\d+[_\d]*) like Mac|Android [\d.]+/) || [''])[0].replace(' like Mac', '').replace(/_/g, '.');
-    put('.detail', `Details for bug reports: ${app ? 'Home Screen' : 'browser'}, ${os || 'computer'}, ${innerWidth}x${innerHeight} of ${screenSize()}, scroll ${Math.round(scrollY)}/${v ? Math.round(v.offsetTop) : 0}, fix ${Math.round(f.x)}/${Math.round(f.y)}, pads ${d.pads.length}${d.pads[0] ? ` (${d.pads[0].mapping}, ${d.pads[0].buttons}b ${d.pads[0].axes}a)` : ''}${d.blocked ? ', blocked' : ''}`);
+    put('.detail', `Details for bug reports: ${app ? 'Home Screen' : 'browser'}, ${os || 'computer'}, ${innerWidth}x${innerHeight} of ${screenSize()}, scroll ${Math.round(scrollY)}/${v ? Math.round(v.offsetTop) : 0}, fix ${Math.round(f.x)}/${Math.round(f.y)}, page ${document.documentElement.clientHeight}, resets ${Input.heal.count}, pads ${d.pads.length}${d.pads[0] ? ` (${d.pads[0].mapping}, ${d.pads[0].buttons}b ${d.pads[0].axes}a)` : ''}${d.blocked ? ', blocked' : ''}`);
   }
   const screenSize = () => `${globalThis.screen.width}x${globalThis.screen.height}`;
   // Three targets. The middle one of the three misses becomes the correction, so one careless tap does not matter.
@@ -8044,7 +8078,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const steady = miss.filter(m => Math.hypot(m[0] - x, m[1] - y) < 45).length > 1;
       close();
       if (!steady || far > 160) { toast('Those taps were too far apart. Try again'); return; }
-      save().opts[tall > wide ? 'tapP' : 'tapL'] = far < 9 ? [0, 0] : [Math.round(x), Math.round(y)];
+      save().opts[tall > wide ? 'aimP' : 'aimL'] = far < 9 ? [0, 0] : [Math.round(x), Math.round(y)];
       persist(); useTapFix(); renderCheck(); sfx('ok');
       toast(far < 9 ? 'Your taps are already accurate' : 'Tap position fixed');
     });
