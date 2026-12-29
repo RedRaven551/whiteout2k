@@ -1,4 +1,4 @@
-# Whiteout 2K
+# Cold Rush
 
 An early-2000s style downhill snowboarding game for the browser. Plays with an Xbox controller, touch or a keyboard.
 

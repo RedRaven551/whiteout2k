@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Whiteout 2K</title>
-<meta name="claude:search" content="Whiteout 2K is a third-person downhill snowboarding game for the browser, in the style of early-2000s console snowboard racers. Players pick one of five riders and five boards, then race the CPU, chase a ghost in time attack or score tricks on four slopes, with jumps, grabs, rails, a boost meter and an avalanche. It has smooth low-poly 3D graphics, an orange Y2K extreme-sports look and original music, and plays with an Xbox controller, touch or a keyboard.">
+<title>Cold Rush</title>
+<meta name="claude:search" content="Cold Rush is a third-person downhill snowboarding game for the browser, in the style of early-2000s console snowboard racers. Players pick from six riders and seven boards, then race the CPU, chase a ghost in time attack or score tricks on eight slopes, with jumps, grabs, rails, a boost meter, hidden shortcuts, ice caves and an avalanche. Some riders, boards and slopes start out locked and have to be earned or discovered. It has smooth low-poly 3D graphics, a mini map, an orange Y2K extreme-sports look and original music, and plays with an Xbox controller, touch or a keyboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Whiteout 2K">
+<meta name="apple-mobile-web-app-title" content="Cold Rush">
 <meta name="theme-color" content="#ff5a1f">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;900&amp;display=swap">
 <style>
-/* Whiteout 2K: menus and heads-up display.
+/* Cold Rush: menus and heads-up display.
    1rem scales with the window (16px on an 844x390 phone), so every size below is in rem. */
 /* Stand-in until Saira Condensed arrives, or if it is blocked: a common system face scaled down towards the same width. */
 @font-face { font-family: 'Whiteout Fallback'; font-weight: 400 600; size-adjust: 84%; ascent-override: 112%; descent-override: 30%; src: local('Roboto'), local('Helvetica Neue'), local('Arial'), local('Liberation Sans'); }
@@ -46,6 +46,7 @@ h1, h2 { font-weight: 900; line-height: .95; }
 #art { overflow: hidden; }
 #art svg { transition: transform .45s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
 #art .wash { background: var(--aqua); opacity: 0; transition: opacity .25s; }
+[data-screen=cheat] #art .wash { background: var(--ink); opacity: .86; }
 #gl { pointer-events: none; }
 body:not([data-screen=title]) #art .near { transform: translate3d(0, 9%, 0); }
 body:not([data-screen=title]) #art .mid { transform: translate3d(0, 7%, 0); }
@@ -54,7 +55,7 @@ body:not([data-screen=title]) #art .mid { transform: translate3d(0, 7%, 0); }
 [data-screen=board] #art .sky { transform: translate3d(3%, 0, 0) scale(1.12); }
 [data-screen=board] #art .mid { transform: translate3d(5%, 24%, 0) scale(1.12); }
 [data-screen=rider] #art .far, [data-screen=board] #art .far { transform: translate3d(0, 14%, 0); }
-[data-screen=slope] #art .mid, [data-screen=how] #art .mid, [data-screen=opts] #art .mid { transform: translate3d(0, 30%, 0); }
+[data-screen=slope] #art .mid, [data-screen=how] #art .mid, [data-screen=opts] #art .mid, [data-screen=cheat] #art .mid { transform: translate3d(0, 30%, 0); }
 [data-screen=hud] #art, [data-screen=pause] #art, [data-screen=load] #art { visibility: hidden; }
 
 /* ------------------------------------------------ screens */
@@ -87,6 +88,9 @@ body:not([data-screen=title]) #art .mid { transform: translate3d(0, 7%, 0); }
 .btn.big { font-size: 1.85rem; min-height: 3.35rem; }
 .btn.go { background: var(--ink); color: #fff; }
 .btn:active { transform: skewX(var(--lean)) scale(.96); }
+.btn.go[aria-disabled=true], body .btn.go.cur[aria-disabled=true] { background: var(--mist); color: #4b5c68; } .btn.go[aria-disabled=true] svg, body .btn.go.cur[aria-disabled=true] svg { color: #4b5c68; animation: none; }
+.nope { animation: nope .32s; } @keyframes nope { 20%, 60% { translate: -.4rem 0; } 40%, 80% { translate: .4rem 0; } }
+.lockmark { display: grid; place-items: center; background: var(--ink); color: #ffc21a; } .lockmark svg { width: 55%; height: 55%; }
 
 /* Focus for controller and keyboard: aqua fill, white and ink frame, and a push to the right. */
 body:not([data-device=touch]) .cur { z-index: 3; box-shadow: 0 0 0 .2rem #fff, 0 0 0 .5rem var(--ink); }
@@ -133,8 +137,10 @@ claude-share { position: absolute; top: var(--st); right: var(--sr); z-index: 4;
 .bar .segs i { flex: 1; height: 1.35rem; background: var(--mist); }
 .bar .segs i.on { background: var(--ink); }
 .bar .segs i.add { background: var(--hot); }
+.bar .segs i.x { flex: 0 0 var(--xw, 2rem); margin-left: .28rem; background: none; }      /* past the normal maximum */
+.bar .segs i.x.add { background: #ffc21a; box-shadow: 0 0 0 .14rem var(--ink), 0 0 .9rem .2rem #ffc21a; animation: extra .7s infinite alternate ease-in-out; } @keyframes extra { to { background: #ffe07a; } }
 .bar .segs i.half { background: linear-gradient(90deg, var(--hot) 50%, var(--mist) 50%); }
-.chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: .15rem 0; }
+.chips { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: .42rem; margin: .15rem 0; }
 .chip { position: relative; height: 3.9rem; background: var(--mist); overflow: visible; transform: skewX(var(--lean)); }
 .chip.sel, .face.sel { box-shadow: 0 .28rem 0 var(--ink); }
 .chip.sel { background: var(--hot); }
@@ -143,37 +149,50 @@ claude-share { position: absolute; top: var(--st); right: var(--sr); z-index: 4;
 .pic svg { width: 100%; height: 100%; transform: skewX(calc(var(--lean) * -1)) scale(1.12); }
 .boards .chip { overflow: hidden; }
 .boards .chip canvas { inset: auto; left: 50%; top: 50%; width: 1.35rem; height: 4.8rem; transform: translate(-50%, -50%) skewX(calc(var(--lean) * -1)) rotate(28deg); }
+.chip .lockmark { position: absolute; left: 50%; top: 50%; width: 1.6rem; height: 1.6rem; transform: translate(-50%, -50%) skewX(calc(var(--lean) * -1)); border-radius: 50%; } .chip.locked canvas { opacity: .45; }
+.who .name .lockmark { display: inline-grid; width: 1.9rem; height: 1.9rem; margin-left: .7rem; vertical-align: .12em; } .who .best:empty { display: none; } .who.locked .bio { font-weight: 700; margin-top: .35rem; }
 .slab .btn.go { justify-content: center; }
 
 /* ------------------------------------------------ slope select */
-.screen[data-screen=slope] { display: flex; flex-direction: column; gap: .7rem; }
-.slopes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; flex: 1; min-height: 8rem; max-height: 17rem; padding: .3rem .9rem .1rem; }
+.screen[data-screen=slope] { display: flex; flex-direction: column; gap: .3rem; }
+.slopewrap { position: relative; flex: 1; display: flex; min-height: 6.4rem; max-height: 18rem; margin: 0 calc(var(--sr) * -1) 0 calc(var(--sl) * -1); }
+.slopes { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 11.5rem; gap: .8rem; flex: 1; padding: .5rem calc(var(--sr) + .9rem) .5rem calc(var(--sl) + .9rem); overflow: auto hidden; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x; }
+.slopes::-webkit-scrollbar { display: none; }
+.more { position: absolute; z-index: 3; top: .5rem; bottom: .5rem; right: 0; width: calc(var(--sr) + 1.7rem); padding-right: calc(var(--sr) - 1rem); display: grid; place-items: center; background: var(--ink); color: #fff; clip-path: polygon(.75rem 0, 100% 0, 100% 100%, 0 100%); }
+.more.l { right: auto; left: 0; width: calc(var(--sl) + 1.7rem); padding: 0 0 0 calc(var(--sl) - 1rem); clip-path: polygon(0 0, 100% 0, calc(100% - .75rem) 100%, 0 100%); }
+.more svg { width: 1.1rem; } .more:active { background: var(--hot); }
 .card { position: relative; transform: skewX(-6deg); background: var(--ink); }
 .card .art { position: absolute; inset: .3rem; overflow: hidden; }
 .card .art svg { position: absolute; left: -8%; top: 0; width: 116%; height: 100%; transform: skewX(6deg); }
-.card .cap { position: absolute; left: .3rem; right: .3rem; bottom: .3rem; padding: .3rem .6rem .35rem; background: var(--ink); color: #fff; font-weight: 900; font-size: 1.3rem; line-height: 1; text-align: left; white-space: nowrap; }
+.card .cap { position: absolute; left: .3rem; right: .3rem; bottom: .3rem; padding: .22rem .6rem .28rem; background: var(--ink); color: #fff; font-weight: 900; font-size: 1.25rem; line-height: 1; text-align: left; white-space: nowrap; }
 .card.sel { background: #fff; }
 .card.sel .cap { background: var(--hot2); }
 .card:not(.sel) .art svg { opacity: .8; }
-.setup { position: relative; display: grid; grid-template-columns: 14rem 1fr 10.5rem; gap: 1.4rem; align-items: center; padding: .8rem .9rem .8rem 1.4rem; }
+.card.locked .art svg { opacity: .42; } .card .lockmark { position: absolute; left: 50%; top: calc(50% - .9rem); width: 2.6rem; height: 2.6rem; border-radius: 50%; transform: translate(-50%, -50%) skewX(6deg); } .card.locked:not(.sel) .cap { color: #b9c8d1; }
+.setup { position: relative; display: grid; grid-template-columns: 14rem 1fr 10.5rem; gap: 1.4rem; align-items: center; padding: .55rem .9rem .55rem 1.4rem; }
 .setup::before { content: ''; position: absolute; inset: 0 -4rem 0 0; background: #fff; transform: skewX(-6deg); box-shadow: -.6rem 0 0 var(--ink); }
 .setup > * { position: relative; }
 .blurb { font-size: 1.1rem; line-height: 1.2; font-weight: 700; }
 .record { margin-top: .4rem; font-size: 1.05rem; } .record b { display: block; font-weight: 900; font-size: 1.6rem; line-height: 1; }
-.picks { display: grid; gap: .5rem; }
+.picks { display: grid; gap: .35rem; }
 .line { display: flex; align-items: center; gap: .7rem; }
 .lab { font-weight: 700; font-size: 1.15rem; }
 .line .lab { width: 2.9rem; flex: none; }
 .seg { display: flex; flex: 1; gap: .3rem; }
 .opt { flex: 1; min-height: max(2.75rem, 44px); background: var(--mist); font-weight: 900; font-size: 1.3rem; transform: skewX(var(--lean)); }
 .opt.sel { background: var(--hot2); color: #fff; }
-.faces { max-width: 20rem; }
+.faces { max-width: 22rem; }
+/* One value at a time, with a button either side. */
+.stepper { display: flex; flex: 1; gap: .25rem; max-width: 22rem; min-height: max(2.75rem, 44px); transform: skewX(var(--lean)); }
+.stepper button { flex: none; width: max(2.75rem, 44px); display: grid; place-items: center; background: var(--ink); color: #fff; } .stepper button svg { width: .95rem; } .stepper button:active { background: var(--hot); }
+.stepper .nm { flex: 1; display: grid; place-items: center; padding: 0 .4rem; background: var(--mist); font-weight: 900; font-size: 1.15rem; line-height: 1; white-space: nowrap; overflow: hidden; cursor: pointer; } .stepper.set .nm { background: var(--hot2); color: #fff; }
 .face { flex: 1; height: max(2.9rem, 44px); background: var(--mist); overflow: hidden; transform: skewX(var(--lean)); padding: .22rem; }
 .face svg { width: 100%; height: 100%; transform: skewX(calc(var(--lean) * -1)); background: #fff; }
 .face.sel { background: var(--hot); }
 .picknote { display: none; font-size: 1.05rem; }
 .screen[data-screen=slope]:not([data-mode=race]) .picknote { display: block; }
 .screen[data-screen=slope]:not([data-mode=race]) .rivals { display: none; }
+body .btn.start[aria-disabled=true] { font-size: 1.9rem; gap: .5rem; }
 .btn.start { background: var(--hot); min-height: 5rem; font-size: 2.4rem; justify-content: center; padding: 0 1rem; }
 .btn.start svg { color: var(--ink); width: 1.5rem; }
 
@@ -191,8 +210,9 @@ claude-share { position: absolute; top: var(--st); right: var(--sr); z-index: 4;
 .moves .w { font-weight: 700; margin-left: .2rem; }
 .tips { margin-top: .6rem; font-weight: 700; font-size: 1.05rem; line-height: 1.25; color: #c93a05; }
 
-.rows { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(4, auto); gap: .55rem 1.6rem; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: .7rem; min-height: max(3.3rem, 48px); padding: 0 .7rem; }
+.rows { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: .2rem 1.6rem; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: .7rem; min-height: max(3.05rem, 46px); padding: 0 .7rem; }
+.paper.rows { padding-block: .7rem; } .row .stepper { flex: none; width: 14.5rem; }
 .row .lab { font-weight: 900; font-size: 1.25rem; white-space: nowrap; }
 .vals { display: flex; gap: .3rem; }
 .vals button { min-width: 3.6rem; padding: 0 .7rem; min-height: max(2.75rem, 44px); background: var(--mist); font-weight: 700; font-size: 1.1rem; transform: skewX(var(--lean)); white-space: nowrap; }
@@ -200,8 +220,8 @@ claude-share { position: absolute; top: var(--st); right: var(--sr); z-index: 4;
 .range { display: flex; gap: .2rem; width: 12.5rem; height: max(2.75rem, 44px); align-items: center; transform: skewX(var(--lean)); touch-action: none; cursor: pointer; }
 .range i { flex: 1; height: 1.7rem; background: var(--mist); pointer-events: none; } .range i.on { background: var(--hot); }
 body:not([data-device=touch]) .row.cur { background: var(--ink); color: #fff; box-shadow: 0 0 0 .25rem var(--aqua); }
-.cur .range i:not(.on), .cur .vals button:not(.on) { background: #5b6b78; color: #fff; }
-body[data-device=touch] .cur .range i:not(.on), body[data-device=touch] .cur .vals button:not(.on) { background: var(--mist); color: var(--ink); }
+.cur .range i:not(.on), .cur .vals button:not(.on), .row.cur .stepper button, .row.cur .stepper:not(.set) .nm { background: #5b6b78; color: #fff; }
+body[data-device=touch] .cur .range i:not(.on), body[data-device=touch] .cur .vals button:not(.on), body[data-device=touch] .row.cur .stepper:not(.set) .nm { background: var(--mist); color: var(--ink); } body[data-device=touch] .row.cur .stepper button { background: var(--ink); }
 
 /* ------------------------------------------------ loading */
 .screen[data-screen=load] { padding: 0; background: var(--ink); overflow: hidden; }
@@ -235,6 +255,24 @@ body[data-device=touch] .cur .range i:not(.on), body[data-device=touch] .cur .va
 .tally .rec dd { color: #c93a05; }
 .sheet .menu { padding-right: .8rem; }
 .sheet .btn { background: var(--ink); color: #fff; font-size: 1.35rem; } .sheet .btn.go { background: var(--hot); } .sheet .btn.go svg { color: var(--ink); }
+
+/* Something new was unlocked by this run. */
+.won .band::before { background: #ffc21a; box-shadow: .6rem 0 0 var(--ink), 1rem 0 0 #fff; } .won .band { color: var(--ink); animation: won .5s .25s cubic-bezier(.2, 1.6, .4, 1) both; } @keyframes won { from { opacity: 0; transform: translate3d(-5rem, 0, 0) scale(1.1); } }
+.won .band h1 { display: flex; align-items: center; gap: .6rem; } .won .band h1 svg { width: .8em; height: .8em; } .won .band .sub { font-weight: 900; font-size: 1.35rem; }
+
+/* ------------------------------------------------ cheat codes */
+.cheat { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.6rem; margin: .9rem .5rem 0 .9rem; color: #fff; }
+.code { position: relative; display: flex; align-items: center; height: 4.2rem; padding: 0 .9rem; background: #0b131b; color: #ffc21a; box-shadow: inset 0 0 0 .2rem #ffc21a, .5rem .5rem 0 var(--hot); transform: skewX(var(--lean)); font-weight: 900; font-size: 2.5rem; line-height: 1; letter-spacing: .06em; white-space: nowrap; overflow: hidden; }
+.code i { width: .5em; height: .85em; margin-left: .1em; background: #ffc21a; animation: caret 1s infinite steps(1); } @keyframes caret { 50% { opacity: 0; } }
+.cheat.bad .code { color: #ff8a6b; box-shadow: inset 0 0 0 .2rem #d6281e, .5rem .5rem 0 #d6281e; } .cheat.bad .code i, .cheat.good .code i { display: none; }
+.cheat.good .code { background: #ffc21a; color: var(--ink); box-shadow: inset 0 0 0 .2rem #fff, .5rem .5rem 0 var(--aqua); animation: good .5s cubic-bezier(.2, 1.6, .4, 1); } @keyframes good { from { transform: skewX(var(--lean)) scale(1.18); } }
+.verdict { min-height: 3.6rem; margin: 1.1rem 0 .3rem; font-weight: 900; font-size: 1.5rem; line-height: 1.1; } .verdict small { display: block; font-size: 1.1rem; font-weight: 700; color: #ffc21a; } .cheat.bad .verdict { color: #ffab94; }
+.got h2 { font-size: 1.1rem; font-weight: 700; color: #9fb0bc; margin-bottom: .4rem; } .got ul { list-style: none; padding: 0; display: grid; gap: .3rem; justify-items: start; }
+.got li { display: flex; align-items: center; gap: .5rem; background: #fff; color: var(--ink); font-weight: 900; font-size: 1.1rem; line-height: 1; padding: .3rem .8rem .3rem .6rem; transform: skewX(var(--lean)); } .got li svg { width: 1.1rem; height: 1.1rem; color: var(--hot2); } .got:not(:has(li)) { visibility: hidden; }
+.keys { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .4rem; grid-auto-rows: max(3.4rem, 46px); align-content: start; }
+.ck { background: #fff; color: var(--ink); font-weight: 900; font-size: 1.6rem; line-height: 1; transform: skewX(var(--lean)); display: grid; place-items: center; } .ck:active, .ck.hit { background: #ffc21a; }
+.ck.num { order: -1; background: var(--mist); } .ck.bang { background: #ffc21a; } .ck.del { background: #5b6b78; color: #fff; } .ck.del svg { width: 1.7rem; } .ck.enter { grid-column: span 2; background: var(--hot); color: #fff; font-size: 1.4rem; }
+body:not([data-device=touch]) .ck.cur { background: var(--aqua); color: var(--ink); box-shadow: 0 0 0 .16rem #fff, 0 0 0 .4rem var(--ink); }
 
 /* ------------------------------------------------ pause */
 .screen[data-screen=pause]::before { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: .45; }
@@ -306,6 +344,16 @@ kbd { font: inherit; font-weight: 900; display: inline-block; padding: .06em .4e
 .boost.using .segs i.on { background: var(--hot); } .boost.using > b { color: #ffb391; }
 @keyframes glow { to { opacity: .7; } }
 
+/* Mini map: the course from above, downhill at the top. Bottom left, or above the thumb stick on touch. */
+.mini { left: calc(var(--sl) + .6rem); bottom: calc(var(--sb) + .3rem); width: 6.4rem; height: 9rem; overflow: hidden; background: #14202b7a; border: .14rem solid #14202bd0; transform: skewX(-6deg); transition: opacity .2s; }
+.mini canvas { position: absolute; left: -9%; top: 0; width: 118%; height: 100%; transform: skewX(6deg); }
+.pre .mini { opacity: 0; } .nomap .mini { display: none; }
+@media (orientation: landscape) {
+  [data-device=touch] .mini { bottom: auto; top: calc(var(--st) + 7.35rem); width: 5.2rem; height: min(9rem, calc(100vh - var(--st) - var(--sb) - 16.9rem)); }
+  [data-device=touch]:not(.swap)[data-screen=hud] #hud:not(.nomap) ~ #toasts { left: calc(var(--sl) + 6.6rem); }
+  .swap[data-device=touch] .mini { left: auto; right: calc(var(--sr) + .6rem); top: calc(var(--st) + 5.5rem); height: min(9rem, calc(100vh - var(--st) - var(--sb) - 15rem)); }
+}
+
 /* The avalanche is behind the rider, so its warning sits at the bottom edge. */
 .slide { left: 50%; bottom: calc(var(--sb) + .2rem); transform: translate(-50%, 0) skewX(var(--lean)); display: none; align-items: center; background: var(--ink); font-weight: 900; font-size: 1.5rem; line-height: 1.55; white-space: nowrap; }
 .slide.on { display: flex; } .slide b { padding: 0 .8rem; } .slide span { background: #fff; color: var(--ink); padding: 0 .8rem; min-width: 5rem; text-align: center; }
@@ -375,14 +423,20 @@ body[data-device=touch] #touch { visibility: visible; pointer-events: auto; }
 #sorry { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 2rem; background: var(--hot); } #sorry > div { background: #fff; padding: 1.6rem 2rem; max-width: 30rem; box-shadow: .7rem .7rem 0 var(--ink); } #sorry h2 { font-size: 2.2rem; margin-bottom: .6rem; } #sorry p { font-size: 1.2rem; }
 
 @media (orientation: landscape) { body:not([data-device=touch]) .pausebox { padding-bottom: calc(var(--sb) + var(--foot)); gap: .75rem; } }
-[data-screen=hud] #soundpill { right: auto; left: calc(var(--sl) + .3rem); bottom: calc(var(--sb) + .3rem); }
+[data-screen=hud] #soundpill { right: auto; left: calc(var(--sl) + .3rem); bottom: calc(var(--sb) + 10rem); }
 
 @media (orientation: landscape) and (max-aspect-ratio: 2/1), (orientation: landscape) and (max-width: 720px) {
   .outcome { width: calc(20.6rem + var(--sl)); } .place { font-size: 7.4rem; } .outcome h1 { font-size: 2.7rem; }
-  .setup { grid-template-columns: 11rem 1fr 9.5rem; gap: 1.1rem; }
+  .setup { grid-template-columns: 11.5rem 1fr 9.5rem; gap: 1.1rem; }
   .sheet { width: calc(100% - 20.4rem - var(--sl)); grid-template-columns: 1fr 10.8rem; padding-left: 1.7rem; gap: 1.1rem; max-width: 38rem; }
 }
 
+/* Room for every slope at once. */
+@media (orientation: landscape) and (min-height: 560px) {
+  .screen[data-screen=slope] { gap: .5rem; } .card .cap { font-size: 1.12rem; padding-block: .16rem .22rem; } .card .lockmark { width: 2.1rem; height: 2.1rem; top: calc(50% - .8rem); }
+  .slopewrap { max-height: 21rem; } .slopes { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(0, 1fr); overflow: visible; }
+  .paper.rows { padding-block: 1rem; } .rows { row-gap: .55rem; }
+}
 /* ------------------------------------------------ portrait */
 @media (orientation: portrait) {
   [data-screen=title] .logowrap { left: var(--sl); right: var(--sr); width: auto; top: calc(var(--st) + 5%); height: 12.5rem; }
@@ -396,9 +450,12 @@ body[data-device=touch] #touch { visibility: visible; pointer-events: auto; }
   .bar { font-size: 1.4rem; } .bar > span:first-child { width: 5rem; } .bar .segs i { height: 1.6rem; } .chip { height: 4.3rem; }
 
   .screen[data-screen=slope] { overflow-y: auto; touch-action: pan-y; gap: .9rem; } .setup { flex: none; }
-  .slopes { flex: 1 0 17.6rem; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(8rem, 1fr); max-height: 29rem; gap: .9rem; padding: .3rem .8rem; }
+  .slopewrap { flex: 1 0 14.4rem; max-height: 29rem; } .slopes { grid-auto-flow: row; grid-template-columns: repeat(4, 10.6rem); grid-auto-rows: minmax(0, 1fr); gap: .8rem; padding-inline: calc(var(--sl) + .7rem) calc(var(--sr) + .8rem); touch-action: pan-x pan-y; }
+  .more { top: 50%; bottom: auto; height: 4.6rem; margin-top: -2.3rem; }
+  .cheat { grid-template-columns: minmax(0, 1fr); gap: .8rem; margin: 1.1rem .5rem 0; } .keys { order: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; } .ck.num { order: 0; } .ck.enter { grid-column: span 4; } .verdict { min-height: 2.9rem; margin-bottom: 0; }
+  .said { display: contents; } .got { order: 2; } .got ul { display: flex; flex-wrap: wrap; }
   .setup { grid-template-columns: 1fr; gap: .9rem; padding: 1rem .6rem 1.1rem; } .setup::before { inset: 0 -2rem -6rem; transform: skewY(-2deg); box-shadow: 0 -.6rem 0 var(--ink); }
-  .info { display: flex; justify-content: space-between; gap: 1rem; align-items: center; } .record { margin: 0; text-align: right; white-space: nowrap; }
+  .info { display: flex; justify-content: space-between; gap: 1rem; align-items: center; } .record { flex: none; margin: 0; text-align: right; white-space: nowrap; }
   .faces { max-width: none; } .btn.start { min-height: 4.2rem; }
 
   .paper { padding: 1.1rem .9rem 1.2rem 1.2rem; margin: .8rem .2rem 0 .7rem; } .paper::before { transform: skewX(-1.2deg); }
@@ -420,6 +477,7 @@ body[data-device=touch] #touch { visibility: visible; pointer-events: auto; }
   .hl { top: calc(var(--st) + 5rem); } .pts .num { font-size: 2.3rem; }
   [data-device] .meter { top: calc(var(--st) + 5rem); bottom: auto; right: calc(var(--sr) + .3rem); width: 10.4rem; padding: .1rem .8rem .55rem; } [data-device] .spd .num { font-size: 3.1rem; } [data-device] .boost > b { display: none; }
   .slide { left: auto; right: calc(var(--sr) + .3rem); bottom: auto; top: calc(var(--st) + 10.1rem); transform: skewX(var(--lean)); } [data-screen=hud] #toasts { top: calc(var(--st) + 16.6rem); } .trick { top: calc(var(--st) + 13.2rem); } .combo { top: calc(var(--st) + 12rem); } .intro { top: 26%; } .intro strong { font-size: 3rem; } .count { top: 28%; }
+  [data-device=touch] .mini { bottom: calc(var(--sb) + 12rem); width: 5.4rem; height: 7.6rem; left: calc(var(--sl) + .3rem); } .swap[data-device=touch] .mini { left: auto; right: calc(var(--sr) + .3rem); }
   .stick { bottom: calc(var(--sb) + 2.4rem); left: calc(var(--sl) + .2rem); } .swap .stick { right: calc(var(--sr) + .2rem); }
   .jump { width: 6.8rem; height: 6.8rem; right: calc(var(--sr) + .1rem); bottom: calc(var(--sb) + 2.6rem); } .action { width: 5.4rem; height: 5.4rem; right: calc(var(--sr) + 6.9rem); bottom: calc(var(--sb) + 1.2rem); } .tuck { right: calc(var(--sr) + .6rem); bottom: calc(var(--sb) + 10.2rem); }
   .swap .jump { left: calc(var(--sl) + .1rem); } .swap .action { left: calc(var(--sl) + 6.9rem); } .swap .tuck { left: calc(var(--sl) + .6rem); }
@@ -437,13 +495,14 @@ body[data-device=touch] #touch { visibility: visible; pointer-events: auto; }
 @media (orientation: landscape) and (max-width: 640px) {
   .outcome { width: calc(16.6rem + var(--sl)); } .place { font-size: 5.6rem; } .outcome h1 { font-size: 2.2rem; } .outcome .sub { font-size: 1.05rem; } .medal svg { height: 4rem; }
   .sheet { width: calc(100% - 16.4rem - var(--sl)); grid-template-columns: 1fr 9.8rem; padding: 1rem 1.1rem 1rem 1.3rem; gap: .8rem; } .sheet .menu { padding-right: .3rem; } .tally .main dd { font-size: 2.4rem; } .tally dd { font-size: 1.25rem; }
-  .range { width: 8.6rem; } .rows { gap: .55rem .6rem; } .row { padding: 0 .3rem; } .vals button { min-width: 44px; padding: 0 .45rem; }
+  .range { width: 8.6rem; } .rows { gap: .1rem .6rem; } .row { padding: 0 .3rem; } .row .stepper { width: 13.4rem; } .row .stepper button { width: 40px; } .row .stepper .nm { padding: 0 .2rem; } .paper.rows { margin-top: .3rem; padding-block: .5rem; } .vals button { min-width: 44px; padding: 0 .45rem; }
   .paper { padding: .8rem .9rem .8rem 1.1rem; } .moves { gap: 0 1.2rem; } .moves dd { gap: .2rem; } .moves .w { font-size: 1rem; }
   [data-screen=rider] .hints span:nth-child(3), [data-screen=board] .hints span:nth-child(3), [data-screen=how] .tips { display: none; }
   .pts .num { font-size: 2.2rem; } .course { left: 36%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .screen, .screen.show, #art svg { transition: none; } .btn.cur svg, .press .prompt, .boost.ready .segs, .slide.near b { animation: none !important; } #wipe { display: none; }
+  .nope, .won .band, .cheat.good .code, .bar .segs i.x.add { animation: none; }
   .hl, .course { transition: none; } .pre .hl, .pre .course { transform: none; }
   .pop { animation: none; }
   @keyframes trick { 0% { opacity: 0; } 9% { opacity: .88; } 75% { opacity: .88; } 100% { opacity: 0; } }
@@ -473,23 +532,34 @@ body[data-device=touch] #touch { visibility: visible; pointer-events: auto; }
 <!-- Shared vector logo. Letters are thick strokes so they need no font. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <path id="lg-white" d="M13 0V76L25 87H83L95 76V0M54 87V28 M131 0V100M183 0V100M131 50H183 M219 0V100 M242 13H318M280 13V100 M400 13H352L341 24V76L352 87H400M341 50H392"/>
-    <path id="lg-out" d="M24 13H58L69 24V76L58 87H24L13 76V24Z M105 0V76L116 87H150L161 76V0 M184 13H256M220 13V100"/>
-    <path id="lg-2k" d="M272 13H318L329 24V40L318 50H296L285 61V87H342 M365 0V100M414 0V24L391 50L414 76V100M365 50H391"/>
-    <g id="lg-all"><use href="#lg-white" transform="scale(1.07 1)"/><use href="#lg-out" transform="translate(0 112)"/><use href="#lg-2k" transform="translate(0 112)"/></g>
-    <mask id="lg-cut" maskUnits="userSpaceOnUse" x="-20" y="-20" width="520" height="280">
-      <rect x="-20" y="-20" width="520" height="280" fill="#fff"/>
-      <path d="M-20 63H238L226 66.500H-20ZM-20 72H330L314 76.500H-20Z" fill="#000"/>
+    <g id="lg-cold">
+      <path d="M100 13H31L13 31V69L31 87H98 M146 13H184L202 31V69L184 87H146L128 69V31Z M243 0V87H312 M340 13H410L428 31V69L410 87H340Z"/>
+      <path fill="currentColor" stroke="none" d="M99 0H107L99 26Z M311 74H317L311 100Z M97 74H107L97 100Z"/>
+    </g>
+    <g id="lg-rush">
+      <path d="M13 100V13H73L90 30V41L73 58H13 M128 0V69L146 87H184L202 69V0 M312 13H259L242 28V37L255 50H299L312 63V72L297 87H230 M341 0V100 M428 0V100 M341 50H428"/>
+      <path fill="currentColor" stroke="none" d="M42 58H76L106 96L114 121L80 100Z M415 90H441V98L418 134Z M311 0H317L311 26Z"/>
+    </g>
+    <g id="lg-all"><use href="#lg-cold"/><use href="#lg-rush" transform="translate(0 114)"/></g>
+    <!-- Ice under the snow line of COLD, and the deep orange under the gold of RUSH. -->
+    <clipPath id="lg-ice"><path d="M-40 58L6 50L22 62L44 44L64 60L92 47L118 66L140 49L160 61L186 45L210 63L236 50L256 64L286 46L312 62L340 48L364 60L392 44L416 62L470 50V140H-40Z"/></clipPath>
+    <clipPath id="lg-ember"><path d="M-40 170H470V260H-40Z"/></clipPath>
+    <mask id="lg-cut" maskUnits="userSpaceOnUse" x="-40" y="-40" width="560" height="320">
+      <rect x="-40" y="-40" width="560" height="320" fill="#fff"/>
+      <path d="M-40 174H196L184 178H-40ZM-40 183.500H296L280 188.500H-40Z" fill="#000"/>
     </mask>
     <symbol id="logo" viewBox="-54 -14 522 252">
-      <g transform="skewX(-11)" fill="none" stroke-width="26">
-        <g stroke="#14202b">
+      <g transform="skewX(-11)" fill="none" stroke-width="26" stroke="currentColor">
+        <g color="#14202b">
           <use href="#lg-all" x="-6" y="-6"/><use href="#lg-all" x="6" y="-6"/><use href="#lg-all" x="-6" y="6"/><use href="#lg-all" x="6" y="6"/>
-<use href="#lg-all" x="7" y="7"/><use href="#lg-all" x="8" y="8"/><use href="#lg-all" x="9" y="9"/><use href="#lg-all" x="10" y="10"/><use href="#lg-all" x="11" y="11"/><use href="#lg-all" x="12" y="12"/><use href="#lg-all" x="13" y="13"/><use href="#lg-all" x="14" y="14"/><use href="#lg-all" x="15" y="15"/><use href="#lg-all" x="16" y="16"/><use href="#lg-all" x="17" y="17"/><use href="#lg-all" x="18" y="18"/><use href="#lg-all" x="19" y="19"/><use href="#lg-all" x="20" y="20"/><use href="#lg-all" x="21" y="21"/>
+          <use href="#lg-all" x="7" y="7"/><use href="#lg-all" x="8" y="8"/><use href="#lg-all" x="9" y="9"/><use href="#lg-all" x="10" y="10"/><use href="#lg-all" x="11" y="11"/><use href="#lg-all" x="12" y="12"/><use href="#lg-all" x="13" y="13"/><use href="#lg-all" x="14" y="14"/><use href="#lg-all" x="15" y="15"/><use href="#lg-all" x="16" y="16"/><use href="#lg-all" x="17" y="17"/><use href="#lg-all" x="18" y="18"/><use href="#lg-all" x="19" y="19"/><use href="#lg-all" x="20" y="20"/>
         </g>
-        <g mask="url(#lg-cut)" stroke="#fff"><use href="#lg-white" transform="scale(1.07 1)"/></g>
-        <use href="#lg-out" transform="translate(0 112)" stroke="#fff"/>
-        <use href="#lg-2k" transform="translate(0 112)" stroke="#ff5a1f"/>
+        <g color="#fff"><use href="#lg-cold"/></g>
+        <g color="#8fdcf2" clip-path="url(#lg-ice)"><use href="#lg-cold"/></g>
+        <g mask="url(#lg-cut)">
+          <g color="#ffc21a"><use href="#lg-rush" transform="translate(0 114)"/></g>
+          <g color="#ff5a1f" clip-path="url(#lg-ember)"><use href="#lg-rush" transform="translate(0 114)"/></g>
+        </g>
       </g>
     </symbol>
     <symbol id="logo-mono" viewBox="-54 -14 522 252">
@@ -525,7 +595,7 @@ body[data-device=touch] #touch { visibility: visible; pointer-events: auto; }
 <!-- Screens and heads-up display are filled in by js/ui.js -->
 <main id="screens">
   <section class="screen show" data-screen="title">
-    <div class="logowrap" data-panel><svg class="logo" role="img" aria-label="Whiteout 2K" viewBox="0 0 522 252"><use href="#logo"/></svg></div>
+    <div class="logowrap" data-panel><svg class="logo" role="img" aria-label="Cold Rush" viewBox="0 0 522 252"><use href="#logo"/></svg></div>
     <div id="boot" class="press"><span class="boot-text">Loading</span><span class="boot-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
   </section>
 </main>
@@ -2214,7 +2284,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     padConnected: false,
     padName: '',
     opts: { sens: 1, invert: false, swap: false, vibrate: true },
-    onMenu: null, onPause: null, onDevice: null, onPad: null,
+    onMenu: null, onPause: null, onDevice: null, onPad: null, onType: null,
     polledAt: 0,
     get mode() { return mode; },
     set mode(m) {
@@ -2274,7 +2344,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   let keySteer = 0, keyPitch = 0;
 
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || !GAME_KEYS.has(e.code)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // The cheat screen takes letters before they count as menu keys.
+    if (mode === 'menu' && Input.onType && performance.now() - padBusyAt >= 350 && Input.onType(e)) { e.preventDefault(); setDevice('key'); return; }
+    if (!GAME_KEYS.has(e.code)) return;
     e.preventDefault();
     if (performance.now() - padBusyAt < 350) return;    // an echo of a controller button, not a keyboard
     setDevice('key');
@@ -2631,7 +2704,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (!e.cancelable || Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) < 8) return;   // still a tap
-    const s = e.target.closest && e.target.closest('.screen');
+    const s = e.target.closest && e.target.closest('.screen'), row = s && e.target.closest('.slopes');
+    if (e.touches.length === 1 && row && row.scrollWidth > row.clientWidth + 1) return;   // the row of slopes scrolls sideways
     if (e.touches.length > 1 || !s || s.scrollHeight <= s.clientHeight + 1) e.preventDefault();
   }, { passive: false });
 
@@ -3886,7 +3960,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (kind === 'city') for (let i = 0; i < 4; i++) cell('fac' + i, 256, 512, (g, w, h) => facade(g, w, h, i, rng));
     const ac = css(theme.accent);
     const checks = (g, w, h, s, a, b) => { for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) { g.fillStyle = (x / s + y / s) & 1 ? a : b; g.fillRect(x, y, s, s); } };
-    cell('start', 512, 64, (g, w, h) => { g.fillStyle = ac; g.fillRect(0, 0, w, h); g.fillStyle = INK; g.beginPath(); g.moveTo(0, 0); g.lineTo(90, 0); g.lineTo(66, h); g.lineTo(0, h); g.moveTo(w, 0); g.lineTo(w - 66, 0); g.lineTo(w - 90, h); g.lineTo(w, h); g.fill(); text(g, 'START', w / 2, h / 2 + 3, 62, ICE, { line: INK, lw: 9 }); text(g, '2K', 38, h / 2 + 2, 44, ICE); text(g, '2K', w - 38, h / 2 + 2, 44, ICE); });
+    cell('start', 512, 64, (g, w, h) => { g.fillStyle = ac; g.fillRect(0, 0, w, h); g.fillStyle = INK; g.beginPath(); g.moveTo(0, 0); g.lineTo(90, 0); g.lineTo(66, h); g.lineTo(0, h); g.moveTo(w, 0); g.lineTo(w - 66, 0); g.lineTo(w - 90, h); g.lineTo(w, h); g.fill(); text(g, 'START', w / 2, h / 2 + 3, 62, ICE, { line: INK, lw: 9 }); text(g, 'CR', 38, h / 2 + 2, 44, ICE); text(g, 'CR', w - 38, h / 2 + 2, 44, ICE); });
     cell('finish', 512, 64, (g, w, h) => { checks(g, w, h, 16, '#fff', '#14202b'); g.fillStyle = ac; g.beginPath(); g.moveTo(130, 0); g.lineTo(400, 0); g.lineTo(382, h); g.lineTo(112, h); g.fill(); text(g, 'FINISH', w / 2, h / 2 + 3, 62, ICE, { line: INK, lw: 9 }); });
     const chev = (g, w, h, dir) => { g.fillStyle = ac; g.fillRect(0, 0, w, h); g.strokeStyle = ICE; g.lineWidth = 7; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = kind === 'canyon' ? YEL : ICE; for (let k = 0; k < 2; k++) { const x = w / 2 + (k - 0.5) * 50; g.beginPath(); for (const [a, b] of [[-26, -44], [0, -44], [26, 0], [0, 44], [-26, 44], [0, 0]]) g.lineTo(x + a * dir, h / 2 + b); g.fill(); } };
     cell('left', 128, 128, (g, w, h) => chev(g, w, h, -1)); cell('right', 128, 128, (g, w, h) => chev(g, w, h, 1));
@@ -3897,7 +3971,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     cell('go', 128, 64, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); text(g, 'GO BIG', w / 2, 34, 50, '#d11f3a', { max: 112 }); });
     cell('mom', 128, 64, (g, w, h) => { g.fillStyle = YEL; g.fillRect(0, 0, w, h); text(g, 'HI MOM', w / 2, 34, 50, INK, { max: 112 }); });
     cell('lol', 128, 64, (g, w, h) => { g.fillStyle = '#b6ff3b'; g.fillRect(0, 0, w, h); text(g, 'ROFL', w / 2, 34, 54, INK, { max: 112 }); });
-    cell('strip', 512, 64, (g, w, h) => { g.fillStyle = INK; g.fillRect(0, 0, w, h); g.fillStyle = ac; g.fillRect(0, 0, w, 8); g.fillRect(0, h - 8, w, 8); text(g, 'WHITEOUT 2K', 128, 34, 46, ICE, { max: 220 }); text(g, 'dotcomdot.com', 384, 34, 42, kind === 'canyon' ? YEL : '#8fe8f2', { max: 220 }); });
+    cell('strip', 512, 64, (g, w, h) => { g.fillStyle = INK; g.fillRect(0, 0, w, h); g.fillStyle = ac; g.fillRect(0, 0, w, 8); g.fillRect(0, h - 8, w, 8); text(g, 'COLD RUSH', 128, 34, 46, ICE, { max: 220 }); text(g, 'dotcomdot.com', 384, 34, 42, kind === 'canyon' ? YEL : '#8fe8f2', { max: 220 }); });
     if (kind === 'city') {
       sx = W; // start a new row
       NEON.forEach(([s, c], i) => cell('neon' + i, 256, 96, (g, w, h) => { g.fillStyle = '#12142a'; g.fillRect(0, 0, w, h); g.strokeStyle = c; g.lineWidth = 6; g.shadowColor = c; g.shadowBlur = 14; g.strokeRect(12, 12, w - 24, h - 24); text(g, s, w / 2, h / 2 + 3, 62, '#fff', { max: 205, glow: c, blur: 18 }); text(g, s, w / 2, h / 2 + 3, 62, c, { max: 205 }); }));
@@ -7578,6 +7652,27 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // w, h: canvas size in CSS pixels. panel: the DOM rectangle covered by a menu panel, or null.
     layout(w, h, panel) { this.w = Math.max(1, w); this.h = Math.max(1, h); this.rect = panel || null; this.frame(); }
 
+    // Is this point (CSS pixels) on the rider or the board? slack: pixels of forgiveness for a finger.
+    hitTest(x, y, slack) {
+      const m = this.model;
+      if (!m || !this.holder.visible || !this.ppm) return false;
+      const near = (metres) => {
+        _c.applyMatrix4(m.body.matrixWorld).project(this.camera);
+        return Math.hypot((_c.x + 1) / 2 * this.w - x, (1 - _c.y) / 2 * this.h - y) < metres * this.ppm + (slack || 0);
+      };
+      m.body.updateWorldMatrix(true, false); this.camera.updateMatrixWorld();
+      for (let i = 0; i < 18; i++) if (_c.copy(m.bp[i]), near(0.17)) return true;             // the body; later bones are loose hair and hems
+      _c.set(0, 0.28, 0).applyQuaternion(m.bq[3]).add(m.bp[3]); if (near(0.24)) return true;   // the head, which sits above its bone
+      const g = m.board.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      m.board.updateMatrix();
+      const b = g.boundingBox, size = b.getSize(new THREE.Vector3()), k = size.x > size.y && size.x > size.z ? 'x' : size.y > size.z ? 'y' : 'z';
+      for (let i = 0; i <= 8; i++) {
+        b.getCenter(_c); _c[k] = b.min[k] + size[k] * (0.06 + 0.88 * i / 8);
+        if (_c.applyMatrix4(m.board.matrix), near(0.13)) return true;
+      }
+      return false;
+    }
+
     frame() {
       const { w, h, camera: cam } = this, v = VIEWS[this.kind] || VIEWS.rider, box = this.kind === 'title' && (POSTER[this.charId] || POSTER.jett).box || { x: 0, y: 0, w: v.w, h: v.h };
       let best = { x: 0, y: 0, w, h }, ppm = 0; const fit = r => Math.min(r.w / box.w, r.h / box.h);
@@ -7612,7 +7707,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const sfx = (n, o) => { try { if (globalThis.AudioSys) AudioSys.sfx(n, o); } catch (e) {} };
 
   // Same names as Game.save.opts, plus rivalPick: the rival row's choice, since Game stores the rival that Random turned into.
-  const DEFAULT_OPTS = { aimP: [0, 0], aimL: [0, 0], music: 0.7, sfx: 0.8, display: 'sharp', shake: true, vibrate: true, sens: 1, invert: false, swap: false, rivalPick: 'random' };
+  const DEFAULT_OPTS = { aimP: [0, 0], aimL: [0, 0], music: 0.7, sfx: 0.8, display: 'sharp', shake: true, vibrate: true, sens: 1, invert: false, swap: false, minimap: true, song: 'auto', rivalPick: 'random' };
   const DEFAULT_LAST = { mode: 'race', char: 'jett', board: 'burner', map: 'pine', diff: 'easy', rival: 'random' };
 
   // ---------------------------------------------------------------- saved settings (Game.save is the owner)
@@ -7626,7 +7721,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const raw = stored().opts || {};
       for (const k in DEFAULT_OPTS) if (s.opts[k] === undefined) s.opts[k] = typeof raw[k] === typeof DEFAULT_OPTS[k] ? raw[k] : DEFAULT_OPTS[k];
       for (const k in DEFAULT_LAST) if (s.last[k] === undefined) s.last[k] = DEFAULT_LAST[k];
-      if (s.opts.rivalPick !== 'random' && !CHARS.some(c => c.id === s.opts.rivalPick)) s.opts.rivalPick = 'random';
+      if (s.opts.rivalPick !== 'random' && !CHARS.some(c => c.id === s.opts.rivalPick && Unlocks.isOpen(c))) s.opts.rivalPick = 'random';
     }
     return s;
   }
@@ -7646,6 +7741,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (globalThis.Game && Game.applyOpts) { try { Game.applyOpts(); } catch (e) { console.error(e); } }
     else if (globalThis.AudioSys) { try { AudioSys.setVol({ music: o.music, sfx: o.sfx }); } catch (e) {} }
   }
+
+  // ---------------------------------------------------------------- locked things
+  // Secret ones do not exist until they are opened. The others can be looked at, which is kept here and never saved or raced.
+  const peek = { map: null, board: null };
+  const isOpen = o => Unlocks.isOpen(o);
+  const shown = list => list.filter(o => isOpen(o) || !LOCKS[o.lock].secret);
 
   // ---------------------------------------------------------------- formatting
   function fmtTime(t) {
@@ -7710,7 +7811,49 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const bands = `<rect width="320" height="200" fill="${sky[0]}"/><path d="M0 62L320 30V200H0Z" fill="${sky[1]}"/><path d="M0 104L320 76V200H0Z" fill="${sky[2]}"/>`;
     const pine = (x, y, s, c) => `<path d="M${x} ${y - s * 2.5}l${s} ${s * 1.2}h${-s * .45}l${s * .8} ${s * 1.3}H${x - s * 1.35}l${s * .8} ${-s * 1.3}h${-s * .45}Z" fill="${c}"/>`;
     let a = '';
-    if (m.kind === 'alpine') {
+    if (m.art === 'lodge') {
+      a = `<circle cx="76" cy="84" r="54" fill="#fff" opacity=".28"/><circle cx="76" cy="84" r="34" fill="#fff3d0"/>
+        <path d="M-30 156L36 84l84 72Z" fill="${sn}"/><path d="M36 84l10 20-9 13 24 17 8 22h51Z" fill="${sh}"/><path d="M230 150l62-76 60 76Z" fill="${sn}"/><path d="M292 74l8 22-10 14 22 18 6 22h34Z" fill="${sh}"/>
+        <path d="M0 140C80 120 150 130 210 134s80-2 110-8v74H0Z" fill="${sn}"/>
+        ${[[20, 150, 13], [46, 164, 17], [82, 148, 11], [302, 150, 15], [318, 172, 18]].map(p => pine(...p, '#23504e')).join('')}
+        <path d="M238 40h17v44h-17Z" fill="${rk}"/><path d="M234 36h25v8h-25Z" fill="${sn}"/><path d="M247 32c-10-8 8-12-2-20 14 4 6 12 14 14 6 4-2 10-12 6Z" fill="#fff" opacity=".7"/>
+        <path d="M112 148V92h170v56Z" fill="#6f3a20"/><path d="M112 104h170M112 118h170M112 132h170" stroke="#4d2612" stroke-width="3"/><path d="M122 108h24v24h-24ZM250 108h24v24h-24Z" fill="#ffd45e" stroke="${INK}" stroke-width="4"/>
+        <path d="M100 96l18-26h158l18 26Z" fill="${sn}"/><path d="M100 96h194v6H100Z" fill="${sh}"/>
+        <path d="M150 150V84l47-46 47 46v66Z" fill="#8f4a28"/><path d="M160 146V88l37-36 37 36v58Z" fill="#ffc63f"/><path d="M160 146V88l37-36v30l-37 46Z" fill="#fff0b3"/>
+        <path d="M197 52v94M160 90h74M160 118h74M160 146V88l37-36 37 36v58Z" fill="none" stroke="${INK}" stroke-width="4.500"/>
+        <path d="M197 18L134 82l10 10 53-54 53 54 10-10Z" fill="${sn}"/><path d="M144 92l53-54 53 54-6 6-47-47-47 47Z" fill="${INK}"/>
+        <path d="M160 150h74l30 50H112Z" fill="#ffe7a0"/><path d="M0 170c60-22 120-14 150-6s110 2 170-10v46H0Z" fill="${sn}"/><path d="M176 164h42l22 36h-90Z" fill="#ffe9ad"/>`;
+    } else if (m.art === 'timber') {
+      const back = '#33506f', near = '#16303f';
+      a = `<circle cx="196" cy="86" r="50" fill="#fff" opacity=".2"/><circle cx="196" cy="86" r="28" fill="#ffe2a8"/>
+        ${[[8, 122, 17], [40, 118, 20], [74, 124, 16], [104, 118, 19], [138, 124, 15], [246, 122, 17], [276, 116, 21], [310, 122, 18]].map(p => pine(...p, back)).join('')}
+        <path d="M0 116c50-10 100-6 128 0l34 84H0ZM320 110c-40-8-70-4-98 4l-34 86h132Z" fill="${sn}"/>
+        <path d="M128 116l46 84h16l32-86c-14 26-24 40-46 44-20-6-36-20-48-42Z" fill="#27435f"/><path d="M128 116l46 84h-40l-20-84ZM222 114l-32 86h26l22-90Z" fill="${sh}"/>
+        <path d="M166 200c-2-20 4-30 10-42 6 12 12 20 8 42Z" fill="#7fc4dd"/>
+        ${[[14, 158, 24], [298, 152, 25]].map(p => pine(...p, near)).join('')}
+        <path d="M52 128L286 84l5 25L57 153Z" fill="#6b3f22"/><path d="M55 142L288.500 98l2.500 11L57 153Z" fill="#48270f"/><path d="M80 134l60-11M160 121l50-9M226 107l40-7" stroke="#8d5a34" stroke-width="3"/>
+        <path d="M50 118c40-18 60-10 92-20s56-6 80-14 44-2 64-6l2 10L54 134Z" fill="#fff"/>
+        <path d="M176 100l-14-26 8-2 16 26ZM238 86l4-24 8 2-2 22Z" fill="#6b3f22"/>
+        <path d="M60 116l-24-14 10 18-24-2 18 12-22 10 24 2-12 18 24-12 6 16Z" fill="#48270f"/><ellipse cx="289" cy="96" rx="7" ry="13" transform="rotate(-10 289 96)" fill="#d9a066"/><ellipse cx="289" cy="96" rx="3.500" ry="7" transform="rotate(-10 289 96)" fill="#8d5a34"/>`;
+    } else if (m.art === 'wires') {
+      const tower = (x, y, k, w) => `<g transform="translate(${x} ${y}) scale(${k})" stroke="${INK}" stroke-width="${w}" fill="none"><path d="M-22 100L-7 22V-14L0-30 7-14V22L22 100M-46 0H46M-36 24H36M-46 0L-7-12M46 0L7-12M-36 24L-7 12M36 24L7 12M-9 34L18 78M9 34L-18 78M-13 52L11 34M13 52L-11 34M-20 98L18 78M20 98L-18 78"/><path d="M-44 0v9M44 0v9M-34 24v9M34 24v9" stroke="${ac}"/></g>`;
+      a = `<path d="M-10 150L58 70l76 80Z" fill="${pg}"/><path d="M58 70l12 20-9 12 24 18 14 30h35Z" fill="${rk}" opacity=".45"/><path d="M150 150l84-72 100 72Z" fill="${pg}"/><path d="M234 78l10 18-10 14 28 16 14 24h58Z" fill="${rk}" opacity=".45"/>
+        <path d="M0 142c60-16 130-8 180-8s100-14 140-8v74H0Z" fill="${sn}"/><path d="M180 134c30 10-60 20-20 66H88c10-40 90-40 92-66Z" fill="${sh}"/>
+        <g stroke="${INK}" stroke-width="2.200" fill="none"><path d="M-10 6C40 34 70 36 40 29M46 55C120 92 190 92 240 72M134 55C170 80 200 84 252 72M54 80C120 112 190 104 243 84M126 80C160 100 200 98 251 84M240 72c30-2 50-8 90-20M252 72c30 0 50-4 80-10"/></g>
+        ${tower(246, 72, .56, 5)}${tower(90, 46, 1, 4.6)}
+        <path d="M134 55C182 62 236 92 280 142" stroke="${INK}" stroke-width="7" fill="none"/><path d="M134 55C182 62 236 92 280 142" stroke="${ac}" stroke-width="3.400" fill="none"/>
+        <path d="M0 170c60-14 130-8 176-2 30-22 66-34 96-34 24 0 36 8 58 10v66H0Z" fill="${sn}"/><path d="M272 134c18 8-6 24 8 34s30 6 44 10v32h-90c12-18-20-24-10-40 8-16 38-20 48-36Z" fill="${sh}"/><path d="M296 92l14-22-4 15 12-2-17 24 5-16Z" fill="${ac}" stroke="${INK}" stroke-width="2"/>`;
+    } else if (m.art === 'heli') {
+      const ice = '#bfeaf7';
+      a = `<path d="M-30 180L50 88l80 92Z" fill="${pg}"/><path d="M200 180l74-98 76 98Z" fill="${pg}"/>
+        <path d="M20 200L150 52l34 26 20-8 116 130Z" fill="#fff"/><path d="M150 52l-12 34 14 18-22 26 14 22-26 48h-98ZM204 70l-10 26 20 18-10 30 30 24 8 32h78Z" fill="${ice}"/><path d="M150 52l8 32-10 18 22 22-10 20 14 14 12-20-8-24 12-22-10-20 4-14ZM118 110l-26 40 10 2-16 30 40-36-12-8Z" fill="${sh}"/>
+        <path d="M96 156c0-44 22-72 54-72s52 28 52 72Z" fill="${INK}"/><path d="M106 156c2-36 18-62 44-62s42 26 42 62Z" fill="#1d5f82"/><path d="M122 156c0-24 10-42 28-42s28 18 28 42Z" fill="#59c4e6"/>
+        <path d="M100 118l8 28 5-36 8 26 6-32 7 40 7-46 9 38 7-40 7 46 7-36 7 32 5-34 8 26 3-20-14-22-22-12h-18l-22 12Z" fill="#fff"/><path d="M107 142l5-30 3 14ZM133 142l7-42 3 18ZM164 142l5-30 3 15ZM148 134l7-34 3 16ZM119 134l6-30 3 14ZM178 142l4-26 4 12Z" fill="${ice}"/>
+        <path d="M-10 160c60-18 100-10 130-8s60-8 90 0 80 2 120-4v60H-10Z" fill="#fff"/><path d="M122 154c10 14-30 22-44 48h120c10-22-24-34-20-48Z" fill="${ice}"/>
+        <g transform="translate(246 40) rotate(-7) scale(.92)"><path d="M-78-22H52" stroke="${INK}" stroke-width="4"/><path d="M-78-22h50M10-22h42" stroke="#fff" stroke-width="1.600" opacity=".8"/><path d="M-16-22h6v10h-6Z" fill="${INK}"/><path d="M14-4l58-6 6-16h7l-1 26-68 12Z" fill="${INK}"/><path d="M-46 6c0-12 14-20 30-20h20c12 0 20 6 20 16 0 12-10 18-24 18h-28c-12 0-18-6-18-14Z" fill="#e0402a"/><path d="M-46 6c0-12 12-19 26-20l-4 18Z" fill="#d9f6ff"/><path d="M-14-8h16v16h-16Z" fill="${INK}"/><path d="M-26 8h48c-2 8-10 12-22 12h-28c-10 0-16-4-18-10Z" fill="${ac}"/><path d="M-36 30h56M-24 20l-4 10M6 20l4 10" stroke="${INK}" stroke-width="3.500" fill="none"/></g>
+        <path d="M232 66c-4 14-16 18-18 36" stroke="${INK}" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+        <g stroke="#fff" stroke-width="3" opacity=".8"><path d="M22 20L10 38M70 40L54 62M108 14L96 32M300 70l-12 20M40 70l-10 16"/></g>`;
+    } else if (m.kind === 'alpine') {
       a = `<circle cx="250" cy="46" r="42" fill="#fff" opacity=".25"/><circle cx="250" cy="46" r="26" fill="#fff"/>
         <path d="M-20 160L70 50l84 110Z" fill="#fff"/><path d="M70 50l12 22-10 16 24 20-8 20 30 32h36Z" fill="${sh}"/>
         <path d="M110 160L206 66l114 94Z" fill="#fff"/><path d="M206 66l8 26-12 14 26 18-6 16 34 20h64Z" fill="${sh}"/>
@@ -7757,6 +7900,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     boost: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 14v9L20 12 6 26v-9ZM20 17l14 14v7L20 25 6 38v-7Z" fill="currentColor"/></svg>',
     grab: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 20V10a3 3 0 0 1 5 0V6a3 3 0 0 1 5-1 3 3 0 0 1 6 1v3a3 3 0 0 1 5 1v14c0 8-5 13-11 13-5 0-8-2-10-6L3 23c1-3 4-3 6-3Z" fill="currentColor"/></svg>',
     tuck: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 26h22v6H3ZM8 14h17v6H8ZM25 8l13 15-13 15Z" fill="currentColor"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v13H3Z" fill="currentColor"/><path d="M7 11V7.500a5 5 0 0 1 10 0V11" fill="none" stroke="currentColor" stroke-width="3.200"/></svg>',
+    open: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18v12H3Z" fill="currentColor"/><path d="M7 11V6.500a5 5 0 0 1 9.600-2" fill="none" stroke="currentColor" stroke-width="3.200"/></svg>',
+    del: '<svg viewBox="0 0 30 24" aria-hidden="true"><path d="M9 2h20v20H9L1 12Z" fill="currentColor"/><path d="M13.500 7.500l9 9M22.500 7.500l-9 9" stroke="#5b6b78" stroke-width="3"/></svg>',
     dice: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M0 0h64v64H0Z" fill="#12b5c9"/><path d="M20 24c0-16 25-16 25 0 0 10-12 9-12 18" fill="none" stroke="#fff" stroke-width="8"/><path d="M28 48h9v9h-9Z" fill="#fff"/></svg>'
   };
   const glyph = g => {
@@ -7775,7 +7921,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const MODES = [['race', 'Race the CPU'], ['time', 'Time attack'], ['trick', 'Trick attack']];
   const head = (t, back) => `<header class="head">${back === false ? '' : `<button class="back" data-act="back" aria-label="Back">${ICON.back}</button>`}<h1>${t}</h1></header>`;
   const btn = (act, label, cls) => `<button class="btn f ${cls || ''}" data-act="${act}">${ICON.arrow}<span>${label}</span></button>`;
-  const bars = () => `<div class="bars">${STATS.map(k => `<div class="bar" data-stat="${k}"><span>${STAT_NAMES[k]}</span><span class="segs">${'<i></i>'.repeat(7)}</span></div>`).join('')}</div>`;
+  // Blocks past the normal maximum, for boards that may go over it.
+  const OVER = Math.max(0, ...CHARS.flatMap(c => BOARDS.flatMap(b => STATS.map(k => Math.ceil(statTotal(c, b)[k]) - STAT_MAX))));
+  const bars = extra => `<div class="bars">${STATS.map(k => `<div class="bar" data-stat="${k}"><span>${STAT_NAMES[k]}</span><span class="segs">${'<i></i>'.repeat(STAT_MAX)}${'<i class="x"></i>'.repeat(extra || 0)}</span></div>`).join('')}</div>`;
+  const stepper = (k, label, cls) => `<div class="stepper ${cls || ''}" data-step-of="${k}"${cls ? ` data-opt="${k}" role="group" aria-label="${label}" tabindex="-1"` : ''}><button tabindex="-1" data-step="${k},-1" aria-label="Previous">${ICON.back}</button><span class="nm" data-step="${k},1" aria-live="polite"></span><button tabindex="-1" data-step="${k},1" aria-label="Next">${ICON.arrow}</button></div>`;
 
   function buildScreens() {
     const host = $('#screens');
@@ -7785,33 +7934,34 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     title.dataset.act = 'begin';
     $('#boot').innerHTML = '<span class="prompt"></span>'; $('#boot').classList.add('ready');
 
-    sec('main', `<div class="mainbox" data-panel><svg class="logo" role="img" aria-label="Whiteout 2K" viewBox="0 0 522 252"><use href="#logo"/></svg>
+    sec('main', `<div class="mainbox" data-panel><svg class="logo" role="img" aria-label="Cold Rush" viewBox="0 0 522 252"><use href="#logo"/></svg>
       <nav class="menu">${MODES.map(m => btn('mode-' + m[0], m[1], 'big')).join('')}<div class="pair">${btn('how', 'How to play')}${btn('opts', 'Options')}</div></nav></div>
       `);
 
     sec('rider', `${head('Pick a rider')}<div class="slab" data-panel><div class="inner">
       <div class="who"><h2 class="name"></h2><p class="best"></p><p class="bio"></p></div>${bars()}
-      <div class="chips" data-group="char" role="radiogroup" aria-label="Riders">${CHARS.map(c => `<button class="chip f" role="radio" data-val="${c.id}" aria-label="${esc(c.name)}"><span class="pic" style="--c:${hex(c.look.jacket)}">${avatar(c)}</span></button>`).join('')}</div>
+      <div class="chips" data-group="char" role="radiogroup" aria-label="Riders"></div>
       ${btn('to-board', 'Next: board', 'go')}</div></div>`);
 
     sec('board', `${head('Pick a board')}<div class="slab" data-panel><div class="inner">
-      <div class="who"><h2 class="name"></h2><p class="best"></p><p class="bio"></p></div>${bars()}
-      <div class="chips boards" data-group="board" role="radiogroup" aria-label="Boards">${BOARDS.map(b => `<button class="chip f" role="radio" data-val="${b.id}" aria-label="${esc(b.name)}"><canvas width="60" height="200"></canvas></button>`).join('')}</div>
+      <div class="who"><h2 class="name"></h2><p class="best"></p><p class="bio"></p></div>${bars(OVER)}
+      <div class="chips boards" data-group="board" role="radiogroup" aria-label="Boards"></div>
       ${btn('to-slope', 'Next: slope', 'go')}</div></div>`);
 
-    sec('slope', `${head('Pick a slope')}<div class="slopes" data-group="map" role="radiogroup" aria-label="Slopes">${MAPS.map(m => `<button class="card f" role="radio" data-val="${m.id}"><span class="art">${mapArt(m)}</span><span class="cap">${esc(m.name)}</span></button>`).join('')}</div>
+    sec('slope', `${head('Pick a slope')}<div class="slopewrap"><div class="slopes" data-group="map" role="radiogroup" aria-label="Slopes"></div><button class="more l" data-more="-1" tabindex="-1" aria-hidden="true" hidden>${ICON.back}</button><button class="more" data-more="1" tabindex="-1" aria-hidden="true" hidden>${ICON.arrow}</button></div>
       <div class="setup"><div class="info"><p class="blurb"></p><p class="record"></p></div>
       <div class="picks"><div class="line"><span class="lab">Level</span><div class="seg" data-group="diff" role="radiogroup" aria-label="Difficulty">${Object.values(DIFFS).map(d => `<button class="opt f" role="radio" data-val="${d.id}">${d.name}</button>`).join('')}</div></div>
-      <div class="line rivals"><span class="lab">Rival</span><div class="seg faces" data-group="rival" role="radiogroup" aria-label="Rival"><button class="face f" role="radio" data-val="random" aria-label="Random">${ICON.dice}</button>${CHARS.map(c => `<button class="face f" role="radio" data-val="${c.id}" aria-label="${esc(c.name)}" style="--c:${hex(c.look.jacket)}">${avatar(c)}</button>`).join('')}</div></div>
+      <div class="line rivals"><span class="lab">Rival</span><div class="seg faces" data-group="rival" role="radiogroup" aria-label="Rival"></div></div>
+      <div class="line"><span class="lab">Song</span>${stepper('song', 'Song', 'f')}</div>
       <p class="picknote"></p></div>
       ${btn('start', 'Start', 'go start')}</div>`);
 
     sec('how', `${head('How to play')}<div class="paper"><div class="seg tabs" data-group="how" role="radiogroup" aria-label="Controls for">${[['pad', 'Controller'], ['touch', 'Touch'], ['key', 'Keyboard']].map(t => `<button class="opt f" role="radio" data-val="${t[0]}">${t[1]}</button>`).join('')}</div>
-      <dl class="moves"></dl><p class="tips">Let go of Jump at the lip for the biggest air. Drop your grab and point downhill before you land.</p></div>`);
+      <dl class="moves"></dl><p class="tips">Let go of Jump at the lip for the biggest air. Pull back in the air to backflip. Land pointing downhill.</p></div>`);
 
     sec('opts', `${head('Options').replace('</header>', '<button class="btn f test" data-act="check"><span>Test controls</span></button></header>')}<div class="paper rows">${OPTIONS.map((o, i) => `<div class="row f" data-opt="${o.k}" role="group" aria-label="${o.label}" tabindex="-1"><span class="lab">${o.label}</span>${o.range
       ? `<span class="range" data-range="${o.k}">${'<i></i>'.repeat(10)}</span>`
-      : `<span class="vals">${o.vals.map((v, j) => `<button tabindex="-1" data-set="${i},${j}">${v[1]}</button>`).join('')}</span>`}</div>`).join('')}</div>`);
+      : o.step ? stepper(o.k) : `<span class="vals">${o.vals.map((v, j) => `<button tabindex="-1" data-set="${i},${j}">${v[1]}</button>`).join('')}</span>`}</div>`).join('')}</div>`);
 
     sec('check', `${head('Test controls')}<div class="paper checks">
       <div><h2>Controller</h2><p class="padstate" role="status"></p><p class="padlive"></p>
@@ -7821,16 +7971,62 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         ${btn('aim', 'Fix tap position', 'go')}<p class="detail"></p></div>
       <input id="padfocus" readonly inputmode="none" tabindex="-1" aria-hidden="true"></div>`);
 
+    sec('cheat', `${head('Cheat codes')}<div class="cheat"><div class="said"><div class="code"><span></span><i></i></div><p class="verdict" role="status"></p><div class="got"><h2>Unlocked so far</h2><ul></ul></div></div>
+      <div class="keys">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ!'].map(k => `<button class="ck f${k === '!' ? ' bang' : ''}" data-ck="${k}">${k}</button>`).join('')}<button class="ck del f" data-ck="del" aria-label="Delete">${ICON.del}</button>${[...'1234567890'].map(k => `<button class="ck num f" data-ck="${k}">${k}</button>`).join('')}<button class="ck enter f" data-ck="enter">Enter</button></div></div>`);
+
     sec('load', `<div class="loadart"></div><div class="loadslab"><h1></h1><p class="versus"></p><span class="boot-bar">${'<i></i>'.repeat(12)}</span><p class="tip"></p></div>`);
     sec('results', `<div class="outcome"><div class="placebox"><span class="place"></span><span class="medal"></span></div><div class="band"><h1></h1><p class="sub"></p></div></div>
       <div class="paper sheet"><dl class="tally"></dl><nav class="menu">${btn('next', 'Next slope', 'go')}${btn('retry', 'Retry')}${btn('setup', 'Change setup')}${btn('quit', 'Main menu')}</nav></div>`);
     sec('pause', `<div class="pausebox" data-panel><h1>Paused</h1><p class="note" role="status" hidden></p><nav class="menu">${btn('resume', 'Resume', 'big')}${btn('retry', 'Restart', 'big')}${btn('opts', 'Options', 'big')}${btn('quit', 'Quit', 'big')}</nav></div>`);
   }
 
+  // Everything that depends on what is unlocked: built at the start and again as soon as something opens.
+  let builtFor = null;
+  const opened = () => Object.keys(LOCKS).filter(k => Unlocks.has(k)).join();
+  const lockmark = o => (isOpen(o) ? '' : `<span class="lockmark">${ICON.lock}</span>`);
+  function buildChoices() {
+    builtFor = opened();
+    const fill = (group, html, n) => { const e = $(`.screen [data-group=${group}]`); e.innerHTML = html.join(''); e.style.setProperty('--n', html.length); };
+    const label = o => `${esc(o.name)}${isOpen(o) ? '' : ', locked'}`, cls = o => (isOpen(o) ? 'f' : 'f locked');
+    fill('char', shown(CHARS).map(c => `<button class="chip ${cls(c)}" role="radio" data-val="${c.id}" aria-label="${label(c)}"><span class="pic" style="--c:${hex(c.look.jacket)}">${avatar(c)}</span>${lockmark(c)}</button>`));
+    fill('board', shown(BOARDS).map(b => `<button class="chip ${cls(b)}" role="radio" data-val="${b.id}" aria-label="${label(b)}"><canvas width="60" height="200"></canvas>${lockmark(b)}</button>`));
+    $$('.boards canvas').forEach((c, i) => paintBoard(c, shown(BOARDS)[i]));
+    fill('map', shown(MAPS).map(m => `<button class="card ${cls(m)}" role="radio" data-val="${m.id}" aria-label="${label(m)}"><span class="art">${mapArt(m)}</span>${lockmark(m)}<span class="cap">${esc(m.name)}</span></button>`));
+    fill('rival', [`<button class="face f" role="radio" data-val="random" aria-label="Random">${ICON.dice}</button>`].concat(CHARS.filter(isOpen).map(c => `<button class="face f" role="radio" data-val="${c.id}" aria-label="${esc(c.name)}" style="--c:${hex(c.look.jacket)}">${avatar(c)}</button>`)));
+  }
+  function refreshLocks() {
+    if (!ready || builtFor === opened()) return;
+    const g = cur && cur.closest('[data-group]'), val = g && cur.dataset.val;
+    buildChoices();
+    for (const k in peek) if (peek[k] && isOpen(by(k === 'map' ? MAPS : BOARDS, peek[k]))) { pick()[k] = peek[k]; peek[k] = null; }
+    const draw = { rider: renderRider, board: renderBoard, slope: renderSlope, opts: renderOpts, cheat: renderCheat }[screen];
+    if (draw) draw();
+    if (cur && !cur.isConnected) { cur = null; focus((g && $(`[data-val="${val}"]`, g)) || focusables()[0], true); }
+    fitLabels();
+  }
+
+  // ---------------------------------------------------------------- songs
+  const songName = id => { if (id === 'auto') return 'Slope\u2019s own song'; let t = ''; try { t = AudioSys.songTitle(id).title; } catch (e) {} return t || 'Track ' + (SONG_LIST.findIndex(x => x.id === id) + 1); };
+  const songs = () => ['auto', ...SONG_LIST.filter(isOpen).map(x => x.id)].map(id => [id, songName(id)]);
+  function renderSong() {
+    const all = songs(), v = all.find(x => x[0] === save().opts.song) || all[0];
+    $$('[data-step-of=song]').forEach(e => { $('.nm', e).textContent = v[1]; e.classList.toggle('set', v[0] !== 'auto'); });
+  }
+  // On the menus a newly chosen song plays until the player leaves the screen; then the menu music returns.
+  let previewing = false;
+  function preview() {
+    if (!globalThis.AudioSys || !globalThis.Game || Game.state !== 'menu') return;
+    previewing = true;
+    const m = by(MAPS, peek.map || pick().map), id = save().opts.song !== 'auto' ? Game.songFor(m) : screen === 'slope' ? m.song : 'menu';
+    AudioSys.playSong(AudioSys.songTitle(id).title ? id : 'menu');
+  }
+
   const onOff = [[true, 'On'], [false, 'Off']];
   const OPTIONS = [
     { k: 'music', label: 'Music volume', range: true },
     { k: 'sfx', label: 'Sound volume', range: true },
+    { k: 'song', label: 'Music', step: true, get vals() { return songs(); } },
+    { k: 'minimap', label: 'Mini map', vals: onOff },
     { k: 'display', label: 'Display', vals: [['sharp', 'Sharp'], ['480p', 'Original 480p']] },
     { k: 'shake', label: 'Camera shake', vals: onOff },
     { k: 'vibrate', label: 'Vibration', vals: onOff },
@@ -7843,6 +8039,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ['Steer', ['LS'], ['Left', 'Right'], 'Drag the left side of the screen'],
     ['Go faster (tuck)', ['RT', 'LS up'], ['Shift'], 'Push the stick up, or hold Tuck'],
     ['Brake, tight turn', ['LT', 'LS down'], ['Down'], 'Pull the stick down'],
+    ['Back up the hill', ['LS down'], ['Down'], 'Stopped? Keep pulling down', 'Hold once stopped'],
     ['Jump', ['A'], ['Space'], 'Hold Jump, then let go', 'Hold, then let go'],
     ['Spin and flip', ['LS'], ['Arrows'], 'Move the stick in the air', 'In the air'],
     ['Grab', ['X', 'Y', 'B'], ['J', 'K', 'L'], 'Hold Grab in the air. Drag to change it', 'Hold in the air'],
@@ -7858,6 +8055,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     slope: [['A', 'Enter', 'Select'], ['B', 'Esc', 'Back'], ['LB RB', 'Q E', 'Slope'], ['Start', 'P', 'Go']],
     how: [['LB RB', 'Q E', 'Switch'], ['B', 'Esc', 'Back']],
     opts: [['LS', 'Arrows', 'Change'], ['B', 'Esc', 'Back']],
+    cheat: [['A', 'A-Z', 'Type'], ['X', '\u232b', 'Delete'], ['Start', 'Enter', 'Enter'], ['B', 'Esc', 'Back']],
     results: [['A', 'Enter', 'Select'], ['B', 'Esc', 'Main menu']],
     pause: [['A', 'Enter', 'Select'], ['B', 'Esc', 'Resume']]
   };
@@ -7870,7 +8068,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const segs = $$(`[data-stat=${k}] i`, root), full = total[k], b = base[k];
       segs.forEach((e, i) => {
         const fill = clamp(full - i, 0, 1), own = clamp(b - i, 0, 1);
-        e.className = fill <= 0 ? '' : own >= 1 ? 'on' : fill >= 1 ? 'add' : 'add half';
+        e.className = (i >= STAT_MAX ? 'x ' : '') + (fill <= 0 ? '' : own >= 1 ? 'on' : fill >= 1 ? 'add' : 'add half');
       });
     }
   }
@@ -7885,25 +8083,31 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     mark(s, 'char', c.id);
   }
   function renderBoard() {
-    const c = by(CHARS, pick().char), b = by(BOARDS, pick().board), s = sec('board');
-    $('.name', s).textContent = b.name;
+    const c = by(CHARS, pick().char), b = by(BOARDS, peek.board || pick().board), s = sec('board'), shut = !isOpen(b);
+    $('.name', s).innerHTML = esc(b.name) + lockmark(b); $('.who', s).classList.toggle('locked', shut); gate($('[data-act=to-slope]', s), shut, 'Next: slope');
     const keys = STATS.filter(k => b.bonus[k]);
-    $('.best', s).innerHTML = keys.length === 4 ? '<em>+½</em> to everything' : keys.map(k => `<em>+${b.bonus[k]}</em> ${STAT_NAMES[k].toLowerCase()}`).join(', ') + ' for ' + esc(c.name.split(' ')[0] === 'DJ' ? 'Modem' : c.name.split(' ')[0]);
-    $('.bio', s).textContent = b.bio;
+    $('.best', s).innerHTML = shut ? '' : keys.length === 4 ? '<em>+½</em> to everything' : keys.map(k => `<em>+${b.bonus[k]}</em> ${STAT_NAMES[k].toLowerCase()}`).join(', ') + ' for ' + esc(c.name.split(' ')[0] === 'DJ' ? 'Modem' : c.name.split(' ')[0]);
+    $('.bio', s).textContent = shut ? LOCKS[b.lock].hint : b.bio;
     drawBars(s, c.stats, statTotal(c, b));
     mark(s, 'board', b.id);
   }
+  // A button that cannot be used while something locked is selected.
+  function gate(b, shut, label) {
+    b.setAttribute('aria-disabled', shut); $('span', b).textContent = shut ? 'Locked' : label;
+    if (b._shut !== shut) { b._shut = shut; $('svg', b).outerHTML = shut ? ICON.lock : ICON.arrow; }
+  }
+  function denied(e) { sfx('bump'); e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); }
   function renderSlope() {
-    const l = pick(), m = by(MAPS, l.map), s = sec('slope'), d = DIFFS[l.diff] || DIFFS.easy;
+    const l = pick(), m = by(MAPS, peek.map || l.map), shut = !isOpen(m), s = sec('slope'), d = DIFFS[l.diff] || DIFFS.easy;
     s.dataset.mode = l.mode;
     const o = save().opts;
     if (o.rivalPick === l.char) o.rivalPick = 'random';
     $$('.face', s).forEach(f => { f.hidden = f.dataset.val === l.char; });
-    $('.blurb', s).textContent = m.blurb;
+    $('.blurb', s).textContent = shut ? LOCKS[m.lock].hint : m.blurb;
     const best = bestText(l.mode, m.id, l.diff);
-    $('.record', s).innerHTML = best ? `${l.mode === 'trick' ? 'Best score' : 'Best time'} <b>${best}</b>` : 'No record yet';
+    $('.record', s).innerHTML = best ? `${l.mode === 'trick' ? 'Best score' : 'Best time'} <b>${best}</b>` : 'No record yet'; $('.record', s).hidden = shut;
     $('.picknote', s).textContent = d.blurb;
-    $('.start span', s).textContent = l.mode === 'race' ? 'Race' : 'Start';
+    gate($('.start', s), shut, l.mode === 'race' ? 'Race' : 'Start'); renderSong();
     mark(s, 'map', m.id); mark(s, 'diff', l.diff); mark(s, 'rival', o.rivalPick);
   }
   function renderHow() {
@@ -7918,13 +8122,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   function renderOpts() {
     const o = save().opts, s = sec('opts');
+    renderSong();
     OPTIONS.forEach(op => {
+      if (op.step) return;
       const row = $(`[data-opt=${op.k}]`, s);
       if (op.range) $$('i', row).forEach((e, i) => e.classList.toggle('on', i < Math.round(o[op.k] * 10)));
       else $$('button', row).forEach((b, j) => { const on = op.vals[j][0] === o[op.k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     });
   }
-  const TIPS = ['Press Tuck right on Go for a fast start.', 'Hold Jump on the way up the ramp and let go at the lip.', 'Tuck on the straights. Stand up to turn.', 'Land with your board pointing downhill.', 'Let go of your grab before you land.', 'Tricks fill the boost meter.', 'Pull down to brake through tight bends.'];
+  const TIPS = ['Press Tuck right on Go for a fast start.', 'Hold Jump on the way up the ramp and let go at the lip.', 'Tuck on the straights. Stand up to turn.', 'Land with your board pointing downhill.', 'Let go of your grab before you land.', 'Tricks fill the boost meter.', 'Pull down to brake through tight bends.', 'Stopped? Keep pulling down to back up the hill a little.', 'Pull back in the air to do a backflip.', 'The new slopes hide shortcuts. Look for windows, big jumps, fallen trees and cables.'];
   let tipN = Math.floor(Math.random() * TIPS.length);
   function renderLoad(d) {
     const l = Object.assign({}, pick(), lastCfg, d), s = sec('load'), m = l.map && l.map.id ? l.map : by(MAPS, l.map), diff = l.diff && l.diff.id ? l.diff : DIFFS[l.diff] || DIFFS.easy;
@@ -7933,7 +8139,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const c = by(CHARS, l.char && l.char.id || l.char), r = by(CHARS, l.rival && l.rival.id || l.rival);
     const face = p => `<span class="pic" style="--c:${hex(p.look.jacket)}">${avatar(p)}</span>`;
     $('.versus', s).innerHTML = l.mode === 'race' ? `${face(c)}<b>vs</b>${face(r)}<span>${diff.name}</span>` : `${face(c)}<span>${l.mode === 'time' ? 'Time attack' : 'Trick attack'}, ${diff.name.toLowerCase()}</span>`;
-    $('.tip', s).textContent = TIPS[tipN++ % TIPS.length];
+    $('.tip', s).textContent = m.lock ? TIPS[TIPS.length - 1] : TIPS[tipN++ % (TIPS.length - 1)];
     loading(0);
   }
   function loading(p) { const b = $$('.boot-bar i', sec('load')); b.forEach((e, i) => e.classList.toggle('on', i < Math.round(p * b.length))); }
@@ -7959,6 +8165,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     else if (c.gain > 0) sub = `${c.gain.toFixed(2)} seconds faster than before`;
     $('.sub', s).textContent = sub;
+    const prize = (Array.isArray(c.opened) ? c.opened : []).filter(k => LOCKS[k]);      // unlocked by this run
+    s.classList.toggle('won', prize.length > 0);
+    if (prize.length) {
+      $('h1', s).innerHTML = ICON.open + 'Unlocked!'; $('.sub', s).textContent = list(prize.map(k => LOCKS[k].name)); mood = 'win';
+      setTimeout(() => { if (screen === 'results') { sfx('win'); Input.rumble(0.6, 0.8, 400); } }, 1000);
+    }
     const rows = [[(c.record && !c.firstRun ? 'New best ' + (trick ? 'score' : 'time') : trick ? 'Score' : 'Time'), show(value), c.record && !c.firstRun ? 'main rec' : 'main']];
     if (!c.record) rows.push(['Best', best == null ? 'None yet' : show(best)]);
     if (c.tricks != null) rows.push(['Tricks', c.tricks]);
@@ -7974,13 +8186,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const GROUP_OK = { char: () => act('to-board'), board: () => act('to-slope'), map: () => focus($('[data-act=start]', sec('slope'))), diff: () => focus($('[data-act=start]', sec('slope'))), rival: () => focus($('[data-act=start]', sec('slope'))), how: () => {} };
   function choose(group, val) {
     if (group === 'how') { howTab = val; renderHow(); return; }
+    const lists = { char: CHARS, board: BOARDS, map: MAPS }, item = lists[group] && by(lists[group], val);
     const l = pick(), at = group === 'rival' ? save().opts : l, key = group === 'rival' ? 'rivalPick' : group;
-    if (at[key] === val) return;
-    at[key] = val;
+    if (item && !isOpen(item)) {               // only looking: nothing is saved
+      if (LOCKS[item.lock].secret || peek[group] === val) return;
+      peek[group] = val;
+    } else {
+      if (at[key] === val && !peek[group]) return;
+      if (item) peek[group] = null;
+      at[key] = val; persist();
+    }
     if (group === 'char') { renderRider(); syncStage(); }
     else if (group === 'board') { renderBoard(); syncStage(); }
-    else { renderSlope(); if (group === 'map' && globalThis.AudioSys && AudioSys.preload) { try { const p = AudioSys.preload(by(MAPS, val).song); if (p && p.catch) p.catch(() => {}); } catch (e) {} } }
-    persist();
+    else renderSlope();
+    if (group !== 'map' || !globalThis.AudioSys) return;
+    if (previewing && save().opts.song === 'auto') preview();
+    else if (AudioSys.preload && !peek.map) { try { const p = AudioSys.preload(Game.songFor(item)); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
   }
   function cycleGroup(group, step) {
     const all = $$(`.screen.show [data-group=${group}] .f`).filter(e => !e.hidden), i = all.findIndex(e => e.classList.contains('sel'));
@@ -8002,7 +8223,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const g = e.closest('[data-group]');
     if (g && !e.classList.contains('sel')) choose(g.dataset.group, e.dataset.val);
   }
+  // The row of slopes scrolls sideways on phones: centre a card, and show an arrow where there is more.
+  function centre(e, now) {
+    const r = $('.slopes');
+    if (r.scrollWidth > r.clientWidth + 1) r.scrollTo({ left: e.offsetLeft - (r.clientWidth - e.offsetWidth) / 2, behavior: now ? 'instant' : 'smooth' });
+    moreSlopes();
+  }
+  function moreSlopes() {
+    const r = $('.slopes'), max = r.scrollWidth - r.clientWidth;
+    $('.more.l').hidden = r.scrollLeft < 12; $('.more:not(.l)').hidden = r.scrollLeft > max - 12;
+  }
   function reveal(e) {               // scrolls only the screen itself, never the page
+    if (e.classList.contains('card')) centre(e);
     const s = e.closest('.screen'), r = e.getBoundingClientRect(), b = s.getBoundingClientRect(), pad = 60;
     if (s.scrollHeight <= s.clientHeight + 1) return;
     if (r.top < b.top + pad) s.scrollTop -= b.top + pad - r.top;
@@ -8013,7 +8245,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const horiz = dir === 'left' || dir === 'right', sign = dir === 'right' || dir === 'down' ? 1 : -1;
     if (cur.dataset.opt) {
       if (horiz) { adjust(cur.dataset.opt, sign); return; }
-      const all = focusables(); focus(all[(all.indexOf(cur) + sign + all.length) % all.length]); return;
+      if (screen === 'opts') { const all = focusables(); focus(all[(all.indexOf(cur) + sign + all.length) % all.length]); return; }
     }
     const a = cur.getBoundingClientRect(), group = cur.closest('[data-group]');
     const mid = r => [(r.left + r.right) / 2, (r.top + r.bottom) / 2], [ax, ay] = mid(a);
@@ -8042,7 +8274,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     optChanged(k);
   }
   function optChanged(k) {
-    renderOpts(); applyOpts(); persist(); sfx('move');
+    renderOpts(); sfx('move');
+    if (k === 'song' || k === 'minimap') {
+      persist();
+      if (k === 'minimap') showMap(); else { fitLabels(); game('songChanged'); preview(); }
+      return;
+    }
+    applyOpts(); persist();
     if (k === 'vibrate' && save().opts.vibrate) Input.rumble(0.7, 0.5, 160);
   }
 
@@ -8052,12 +8290,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (globalThis.Game && Game[fn]) { try { return Game[fn](...a); } catch (e) { console.error(e); } }
   }
   function act(name) {
+    if (name === 'to-slope' && peek.board) return denied($('.bio', sec('board')));
+    if (name === 'start' && peek.map) return denied($('.blurb', sec('slope')));
     if (name === 'back') {
       if (screen === 'title') return;
       if (screen === 'pause') return act('resume');
       if (screen === 'results') return act('quit');
       sfx('back');
-      go(screen === 'opts' ? optsFrom : screen === 'check' ? checkFrom : BACK[screen] || 'main');
+      go(screen === 'opts' ? optsFrom : screen === 'check' ? checkFrom : screen === 'cheat' ? cheatFrom : BACK[screen] || 'main');
       return;
     }
     sfx(name === 'start' ? 'start' : 'ok');
@@ -8066,6 +8306,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     else if (name === 'how') { howTab = null; go('how'); }
     else if (name === 'opts') { optsFrom = screen; go('opts'); }
     else if (name === 'check') { if (screen !== 'check') { checkFrom = screen; go('check'); } }
+    else if (name === 'cheat') { cheatFrom = screen; guard(); go('cheat'); }
     else if (name === 'find') findPad();
     else if (name === 'aim') aim();
     else if (name === 'to-board') go('board');
@@ -8075,8 +8316,60 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     else if (name === 'retry') { retrying = true; wipe(); game('retry'); }
     else if (name === 'setup') { game('quit'); go('rider'); }
     else if (name === 'quit') { game('quit'); if (screen !== 'main') go('main'); }
-    else if (name === 'next') { const i = MAPS.findIndex(m => m.id === (lastCfg ? lastCfg.map : pick().map)); pick().map = MAPS[(i + 1) % MAPS.length].id; start(); }
+    else if (name === 'next') { const i = MAPS.findIndex(m => m.id === (lastCfg ? lastCfg.map : pick().map)); let n = 1; while (!isOpen(MAPS[(i + n) % MAPS.length])) n++; pick().map = MAPS[(i + n) % MAPS.length].id; start(); }
   }
+  // ---------------------------------------------------------------- cheat codes: opened by tapping the figure on the title or main menu
+  const CODE_MAX = 10;
+  let cheatFrom = 'title', code = '', judged = false, arrows = false;      // arrows: the keyboard is steering the highlight, so Enter presses that key
+  function renderCheat() {
+    const s = sec('cheat'), names = Object.keys(LOCKS).filter(k => LOCKS[k].code && Unlocks.has(k)).map(k => LOCKS[k].name);
+    $('.code span', s).textContent = code;
+    $('.got ul', s).innerHTML = names.map(n => `<li>${ICON.open}${esc(n)}</li>`).join('');
+  }
+  function verdict(cls, html) { const c = $('.cheat'); c.classList.remove('bad', 'good'); if (cls) { void c.offsetWidth; c.classList.add(cls); } $('.verdict', c).innerHTML = html || ''; }
+  function typeKey(k) {
+    if (k === 'enter') return submit();
+    if (k === 'del') { if (!code) return sfx('bump'); code = judged === 'good' ? '' : code.slice(0, -1); sfx('back'); }
+    else {
+      if (judged) code = '';
+      if (code.length >= CODE_MAX) return denied($('.code'));
+      code += k; sfx('move', { pitch: 0.9 + 0.06 * code.length });
+    }
+    if (judged) { judged = false; verdict(); }
+    renderCheat();
+  }
+  function submit() {
+    if (!code || judged) return denied($('.code'));
+    const r = Unlocks.tryCode(code);
+    judged = r ? 'good' : 'bad';
+    if (!r) { verdict('bad', 'Nothing happened'); sfx('lose'); denied($('.code')); Input.rumble(0.3, 0.2, 120); }
+    else if (!r.fresh) { verdict('good', `Already unlocked<small>${esc(r.name)}</small>`); sfx('trick'); }
+    else { verdict('good', `Unlocked!<small>${esc(r.name)}</small>`); sfx('win'); Input.rumble(0.6, 0.8, 350); refreshLocks(); }
+    renderCheat();
+  }
+  // Letters from a real keyboard. Returns true when the key was used here and must not steer the menu as well.
+  function onType(e) {
+    if (screen !== 'cheat') return false;
+    const k = e.key.length === 1 ? e.key.toUpperCase() : '';
+    if (/^Arrow|^Tab$/.test(e.key)) { arrows = true; return false; }
+    let ck = '';
+    if (/^[A-Z0-9!]$/.test(k)) ck = k;
+    else if (e.key === 'Enter') { if (arrows && cur && cur.dataset.ck) ck = cur.dataset.ck; else ck = 'enter'; }
+    else if (e.key === 'Backspace') { if (!code) return e.repeat; ck = 'del'; }
+    else return k !== '' && k !== ' ';                     // other signs do nothing; space presses the highlighted key
+    unlock();
+    if (e.key !== 'Enter') arrows = false; else if (e.repeat) return true;
+    const b = $(`[data-ck="${ck}"]`); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 130);
+    typeKey(ck);
+    return true;
+  }
+  // A tap on the 3D figure itself, with a finger's width to spare, but never one meant for something else.
+  function onFigure(at, x, y) {
+    const st = globalThis.Game && Game.stage;
+    if ((screen !== 'title' && screen !== 'main') || !st || !st.hitTest || at.closest('.btn, .press, .pill, .logo, .hints, claude-share')) return false;
+    return $$('.btn, .press, .logo', sec(screen)).every(b => { const r = b.getBoundingClientRect(); return x < r.left - 6 || x > r.right + 6 || y < r.top - 6 || y > r.bottom + 6; }) && st.hitTest(x, y, 12);
+  }
+
   // ---------------------------------------------------------------- control test
   let checkFrom = 'opts', searching = 0;
   // iPhones only send controller input to a page that holds keyboard focus. Focusing a field that shows no keyboard claims it.
@@ -8131,8 +8424,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   function start() {
     const l = pick();
+    for (const [k, all] of [['char', CHARS], ['board', BOARDS], ['map', MAPS]]) if (!isOpen(by(all, l[k]))) l[k] = all[0].id;
     let rival = save().opts.rivalPick;
-    if (rival === 'random' || rival === l.char) { const o = CHARS.filter(c => c.id !== l.char); rival = o[Math.floor(Math.random() * o.length)].id; }
+    if (rival === 'random' || rival === l.char || !isOpen(by(CHARS, rival))) { const o = CHARS.filter(c => c.id !== l.char && isOpen(c)); rival = o[Math.floor(Math.random() * o.length)].id; }
     lastCfg = { mode: l.mode, diff: l.diff, map: l.map, char: l.char, board: l.board, rival: l.mode === 'race' ? rival : null };
     persist();
     if (globalThis.Game && Game.start) { const p = game('start', lastCfg); if (p && p.catch) p.catch(e => console.error(e)); }   // Game shows 'load', then 'hud'
@@ -8159,6 +8453,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (screen === 'load' || screen === 'hud') return;
     if (a === 'up' || a === 'down' || a === 'left' || a === 'right') return move(a);
     if (a === 'back') return act('back');
+    if (screen === 'cheat') { if (a === 'any') typeKey('del'); else if (a === 'start') typeKey('enter'); else if (a === 'ok') ok(); return; }
     if (a === 'start') {
       if (screen === 'pause') act('resume');
       else if (screen === 'slope') act('start');
@@ -8176,6 +8471,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   function ok() {
     if (!cur) { focus(focusables()[0]); return; }
+    if (cur.dataset.ck) return typeKey(cur.dataset.ck);
+    if (cur.dataset.opt && screen === 'slope') { sfx('ok'); focus($('.start', sec('slope'))); return; }
     if (cur.dataset.opt) { const op = OPTIONS.find(x => x.k === cur.dataset.opt); if (!op.range) adjust(op.k, 1); return; }
     const g = cur.closest('[data-group]');
     if (g) { if (g.dataset.group !== 'char' && g.dataset.group !== 'board') sfx('ok'); GROUP_OK[g.dataset.group](); return; }
@@ -8188,11 +8485,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (e.detail === 0 && e.isTrusted && Input.last !== 'touch') return;   // key presses are handled by Input
     if (performance.now() < Math.max(lockUntil, tapLock)) return;            // tapLock: the second half of a double tap
     const fix = Input.tapFix, at = (fix.x || fix.y) && e.detail ? document.elementFromPoint(e.clientX + fix.x, e.clientY + fix.y) || e.target : e.target;
-    const t = at.closest('[data-set],[data-val],[data-act]');
+    if (e.detail && onFigure(at, e.clientX + fix.x, e.clientY + fix.y)) { act('cheat'); return; }
+    const t = at.closest('[data-ck],[data-more],[data-step],[data-set],[data-val],[data-act]');
     if (!t || !t.closest('.screen.show, #foot')) return;
+    if (t.dataset.ck) { arrows = false; focus(t, true); typeKey(t.dataset.ck); return; }
+    if (t.dataset.more) { const r = $('.slopes'); r.scrollBy({ left: t.dataset.more * r.clientWidth * 0.7, behavior: 'smooth' }); sfx('move'); return; }
+    if (t.dataset.step) { const [k, d] = t.dataset.step.split(','); focus(t.closest('.f'), true); adjust(k, +d); return; }
     if (t.dataset.set) { const [i, j] = t.dataset.set.split(',').map(Number); save().opts[OPTIONS[i].k] = OPTIONS[i].vals[j][0]; optChanged(OPTIONS[i].k); focus(t.closest('.f'), true); return; }
     const g = t.closest('[data-group]');
-    if (g) { sfx('move'); choose(g.dataset.group, t.dataset.val); focus(t, true); return; }
+    if (g) { sfx('move'); choose(g.dataset.group, t.dataset.val); focus(t, true); if (t.classList.contains('card')) centre(t); return; }
     if (t.classList.contains('f')) focus(t, true);
     act(t.dataset.act);
   }
@@ -8211,8 +8512,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const was = screen; screen = name;
     const playing = name === 'hud';
     document.body.dataset.screen = name;
+    peek.map = peek.board = null;
+    if (previewing && name !== 'load') { previewing = false; if (!playing) AudioSys.playSong('menu'); }
+    refreshLocks();
     if (name === 'rider') renderRider(); else if (name === 'board') renderBoard(); else if (name === 'slope') renderSlope();
     else if (name === 'how') renderHow(); else if (name === 'opts') renderOpts(); else if (name === 'check') renderCheck();
+    else if (name === 'cheat') { code = ''; judged = arrows = false; verdict(); renderCheat(); }
     else if (name === 'load') { if (data) lastCfg = data; if (was !== 'load') { renderLoad(data); wipe(); } }
     else if (name === 'results') renderResults(data || {});
     if (cur) { cur.classList.remove('cur'); cur = null; }
@@ -8226,17 +8531,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const s = sec(name), keep = remembered[name];
       if (name === 'pause') setNote();
       const first = { rider: '[data-group=char] .sel', board: '[data-group=board] .sel', slope: '[data-group=map] .sel', how: '[data-group=how] .sel', main: `[data-act=mode-${pick().mode}]` }[name];
-      focus(((name === 'main' || (name === 'pause' && was === 'opts')) && keep) || (first && $(first, s)) || (name === 'opts' && was !== 'opts' ? $('.f', s) : null) || $('.f', s), true);
+      focus(((name === 'main' || (name === 'pause' && was === 'opts')) && keep && keep.isConnected && keep) || (first && $(first, s)) || (name === 'opts' && was !== 'opts' ? $('.f', s) : null) || $('.f', s), true);
     }
     if (name === 'results') lockUntil = performance.now() + 900;       // a jump press at the line must not pick a button
     else lockUntil = 0;
     tapLock = performance.now() + 220;
     footer(); soundPill(); fitLabels(); syncStage();
+    if (name === 'slope') centre($('.card.sel'), true);
   }
 
   // Shrinks any button label that is wider than its button, so a wider fallback font never clips.
   function fitLabels() {
-    const list = $$('.screen.show .btn, .screen.show .opt, .screen.show .vals button, .screen.show .cap');
+    const list = $$('.screen.show .btn, .screen.show .opt, .screen.show .vals button, .screen.show .cap, .screen.show .nm');
     for (const b of list) b.style.fontSize = '';
     const jobs = [];
     for (const b of list) {
@@ -8290,7 +8596,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const kind = { title: 'title', main: 'title', rider: 'rider', board: 'board', results: 'results' }[screen] || 'none';
     if (screen === 'hud' || screen === 'load' || screen === 'pause' || (screen === 'opts' && optsFrom === 'pause') || (screen === 'check' && globalThis.Game && Game.state === 'pause')) return;
     try {
-      st.show(kind, { char: by(CHARS, pick().char), board: by(BOARDS, pick().board), mood });
+      st.show(kind, { char: by(CHARS, pick().char), board: by(BOARDS, (screen === 'board' && peek.board) || pick().board), mood });
       st.layout(innerWidth, innerHeight, stageRect());
       placeSubject(st, kind);
     } catch (e) { console.error(e); }
@@ -8333,11 +8639,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     h.innerHTML = `<div class="hl"><div class="rank"><span class="num"></span><sup></sup></div><div class="pts"><span class="num">0</span><small>points</small></div><div class="goal"></div><div class="clock">0:00.00</div></div>
       <div class="course"><i class="fill"></i><span class="who rv"></span><span class="who me"></span></div>
       <div class="meter"><div class="spd"><span class="num">0</span><small>km/h</small></div><div class="boost"><b>Boost</b><span class="key"></span><span class="segs">${'<i></i>'.repeat(10)}</span></div></div>
-      <div class="slide"><b>Avalanche</b><span></span></div>
+      <div class="mini"><canvas aria-hidden="true"></canvas></div><div class="slide"><b>Avalanche</b><span></span></div>
       <div class="trick"><strong></strong><span class="tp"></span></div><div class="combo"></div><div class="count"></div><div class="intro"><strong></strong><span></span></div>
       <button class="pausebtn" aria-label="Pause">${ICON.pause}</button>`;
     Object.assign(H, { rank: $('.rank .num', h), ord: $('.rank sup', h), rankBox: $('.rank', h), pts: $('.pts .num', h), goal: $('.goal', h), intro: $('.intro', h), clock: $('.clock', h), course: $('.course', h), fill: $('.course .fill', h), me: $('.me', h), rv: $('.rv', h),
-      spd: $('.spd .num', h), boost: $('.boost', h), segs: $$('.boost i', h), slide: $('.slide', h), dist: $('.slide span', h), trick: $('.trick', h), tn: $('.trick strong', h), tp: $('.trick .tp', h), combo: $('.combo', h), count: $('.count', h), toasts: $('#toasts') });
+      spd: $('.spd .num', h), boost: $('.boost', h), segs: $$('.boost i', h), slide: $('.slide', h), dist: $('.slide span', h), trick: $('.trick', h), tn: $('.trick strong', h), tp: $('.trick .tp', h), combo: $('.combo', h), count: $('.count', h), mini: $('.mini', h), toasts: $('#toasts') });
     const t = $('#touch');
     t.innerHTML = `<div class="stick"><div class="knob"></div></div><div class="tb tuck">${ICON.tuck}<span>Tuck</span></div>
       <div class="tb action"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" pathLength="100"/></svg><div class="when-ground">${ICON.boost}<span>Boost</span></div><div class="when-air">${ICON.grab}<span>Grab</span></div></div>
@@ -8360,7 +8666,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const m = by(MAPS, id(l.map));
     $('strong', H.intro).textContent = m.name; $('span', H.intro).textContent = m.blurb;
     H.goal.textContent = ''; H.intro.classList.remove('off'); restart(H.intro, 'run');
-    Input.air = false;
+    Input.air = false; showMap();
     hud({ speed: 0, time: 0, place: l.mode === 'race' ? 2 : null, progress: 0, rivalProgress: l.mode === 'race' ? 0 : null, boost: 0, score: 0, combo: 0, avalanche: null, mode: l.mode, air: false });
   }
 
@@ -8400,8 +8706,76 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (av != null) H.dist.textContent = av + ' m';
       V.av = av;
     }
+    if (d.time && save().opts.minimap) drawMap();
     const c = d.combo, ct = typeof c === 'string' ? c : c > 1 ? 'Combo x' + (Math.round(c * 10) / 10) : '';
     if (V.combo !== ct) { V.combo = ct; if (ct) { H.combo.textContent = ct; restart(H.combo, 'pop'); } H.combo.classList.toggle('on', !!ct); }
+  }
+  // ---------------------------------------------------------------- mini map
+  // A window on the course around the player, seen from above with downhill at the top. World x grows to the left when looking downhill.
+  // Shortcuts are drawn only once found. Lines are worked out once per slope and nothing is allocated while drawing.
+  const M = { world: null, step: 10, back: 120, ahead: 450, wide: 1.6, at: -1e9, w: 0, h: 0, k: 1, u: 1, g: null, line: null, routes: [] };
+  function traced(z0, z1, cx, w) {        // centre and half width every few metres
+    const n = Math.max(2, Math.ceil((z1 - z0) / M.step) + 1), o = { z0, dz: (z1 - z0) / (n - 1), n, x: new Float32Array(n), w: new Float32Array(n), sum: new Float32Array(n + 1) };
+    for (let i = 0; i < n; i++) { const z = z0 + i * o.dz; o.x[i] = cx(z); o.w[i] = w(z); o.sum[i + 1] = o.sum[i] + o.x[i]; }
+    return o;
+  }
+  function showMap() {
+    const on = save().opts.minimap !== false, c = $('canvas', H.mini);
+    $hud.classList.toggle('nomap', !on);
+    M.w = c.offsetWidth; M.h = c.offsetHeight; M.k = Math.min(globalThis.devicePixelRatio || 1, 3); M.u = clamp(M.h / 105, 1, 1.9); M.at = -1e9;   // u: size of the markers
+    if (!M.w) return;                      // not on screen: measured again when the ride starts
+    const pw = Math.round(M.w * M.k), ph = Math.round(M.h * M.k);
+    if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
+    M.g = c.getContext('2d');
+  }
+  let mx = 0, mz = 0, my = 0, ms = 1;       // world x at the middle, player z, its height on the canvas, pixels per metre
+  const X = x => M.w / 2 - (x - mx) * ms * M.wide, Y = z => my - (z - mz) * ms;
+  function band(g, o, za, zb, grow) {
+    const a = Math.max(0, Math.floor((za - o.z0) / o.dz)), b = Math.min(o.n - 1, Math.ceil((zb - o.z0) / o.dz));
+    if (b <= a) return false;
+    g.beginPath();
+    for (let i = a; i <= b; i++) g.lineTo(X(o.x[i]) - Math.max(2.2, o.w[i] * ms * M.wide) - grow, Y(o.z0 + i * o.dz));
+    for (let i = b; i >= a; i--) g.lineTo(X(o.x[i]) + Math.max(2.2, o.w[i] * ms * M.wide) + grow, Y(o.z0 + i * o.dz));
+    g.closePath(); return true;
+  }
+  function dot(g, r, fill, ring) {
+    const x = clamp(X(r.pos.x), M.w * 0.13, M.w * 0.87), y = clamp(Y(r.pos.z), 5, M.h - 5);
+    g.beginPath(); g.arc(x, y, 5 * M.u, 0, 7); g.fillStyle = ring; g.fill(); g.beginPath(); g.arc(x, y, 3.4 * M.u, 0, 7); g.fillStyle = fill; g.fill();
+  }
+  function drawMap() {
+    const now = performance.now(), race = Game.race, w = race && race.world, p = race && race.player, g = M.g;
+    if (!w || !p || !g || now - M.at < 50) return;
+    M.at = now;
+    if (M.world !== w) { M.world = w; M.line = traced(0, w.length, w.cx, w.w); M.routes = []; }
+    const routes = w.routes || [], za = p.pos.z - M.back, zb = p.pos.z + M.ahead, L = M.line;
+    ms = M.h / (M.back + M.ahead); mz = p.pos.z; my = M.h - M.back * ms;
+    const a = clamp(Math.floor(za / L.dz), 0, L.n - 2), b = clamp(Math.ceil(zb / L.dz), a + 1, L.n - 1), room = M.w * 0.3 / (ms * M.wide);
+    mx = clamp((L.sum[b + 1] - L.sum[a]) / (b + 1 - a), p.pos.x - room, p.pos.x + room);          // the middle of what is in view, with the player always inside
+    g.setTransform(M.k, 0, 0, M.k, 0, 0); g.clearRect(0, 0, M.w, M.h); g.lineJoin = 'round';
+    for (let i = 0; i < routes.length; i++) {
+      const r = routes[i];
+      if (!r.found || r.z1 < za || r.z0 > zb) continue;
+      const o = M.routes[i] || (M.routes[i] = traced(r.z0, r.z1, r.cx, r.w));
+      if (band(g, o, za, zb, 1.4)) { g.fillStyle = INK; g.fill(); band(g, o, za, zb, -0.4); g.fillStyle = '#ffc21a'; g.fill(); }
+    }
+    if (band(g, L, za, zb, 1.4)) { g.fillStyle = INK; g.fill(); band(g, L, za, zb, 0); g.fillStyle = '#fff'; g.fill(); }
+    if (w.length < zb) {                   // finish: a chequered bar across the course
+      const x = X(L.x[L.n - 1]), y = Y(w.length);
+      g.fillStyle = INK; g.fillRect(x - 13, y - 4, 26, 8); g.fillStyle = '#fff';
+      for (let i = 0; i < 8; i++) g.fillRect(x - 12 + i * 3, y - 3 + (i & 1) * 3, 3, 3);
+    }
+    const s = race.aval;
+    if (s && s.active) {                   // everything behind the line is under the slide
+      const y = Math.min(Y(s.z), M.h - 5), t = now * 0.012;
+      g.beginPath(); g.moveTo(0, M.h + 2);
+      for (let i = 0; i <= 12; i++) g.lineTo(M.w * i / 12, y + (i & 1 ? 3 : -2) + Math.sin(t + i * 2.1) * 1.3);
+      g.lineTo(M.w, M.h + 2); g.closePath(); g.fillStyle = '#d6281ed0'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.stroke();
+    }
+    const ghost = race.ghost;
+    if (race.rival) dot(g, race.rival, '#12b5c9', INK); else if (ghost && !ghost.finished) dot(g, ghost, INK, '#bfeef5');
+    const x = clamp(X(p.pos.x), M.w * 0.13, M.w * 0.87), th = p.th || 0, c = Math.cos(th) * M.u, n = Math.sin(th) * M.u;   // you: an arrow the way you point
+    g.beginPath(); g.moveTo(x - n * 7.5, my - c * 7.5); g.lineTo(x - n * -5 - c * 5, my - c * -5 + n * 5); g.lineTo(x + n * 2, my + c * 2); g.lineTo(x - n * -5 + c * 5, my - c * -5 - n * 5); g.closePath();
+    g.lineWidth = 3.4; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#ff5a1f'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#fff'; g.stroke();
   }
   function restart(e, cls) { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
 
@@ -8444,7 +8818,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   // ---------------------------------------------------------------- start-up
   const UI = {
-    init, stageRect, go, hud, trick, toast, count, loading, wipe, syncStage, applyOpts, persist, fmtTime, fmtNum, avatar, mapArt,
+    init, stageRect, go, hud, trick, toast, count, loading, wipe, syncStage, applyOpts, persist, fmtTime, fmtNum, avatar, mapArt, refreshLocks,
     DEFAULT_OPTS, DEFAULT_LAST, boostMin: 0.15,
     get screen() { return screen; }, get cfg() { return lastCfg; }, set cfg(c) { lastCfg = c; }
   };
@@ -8454,13 +8828,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function init() {                  // Game calls this once its stage exists; see the fallback at the end of the file
     if (ready) return;
     ready = true;
-    buildScreens(); buildHud(); bindRanges();
-    $$('.boards canvas').forEach((c, i) => paintBoard(c, BOARDS[i]));
-    Input.onMenu = onMenu;
+    buildScreens(); buildChoices(); buildHud(); bindRanges();
+    const wrote = Unlocks.onOpen;
+    Unlocks.onOpen = k => { if (wrote) wrote(k); refreshLocks(); };
+    $('.slopes').addEventListener('scroll', moreSlopes, { passive: true });
+    $('.slopes').addEventListener('wheel', e => { const r = e.currentTarget; if (!e.deltaX && r.scrollWidth > r.clientWidth + 1) r.scrollLeft += e.deltaY; }, { passive: true });
+    Input.onMenu = onMenu; Input.onType = onType;
     if (!Input.onPause) Input.onPause = () => { if (globalThis.Game && Game.pause) game('pause'); else go('pause'); };
     Input.onDevice = kind => {
       if (document.body.dataset.device === 'touch' && kind !== 'touch' && screen !== 'title') wakeUntil = performance.now() + 300;
-      footer(); soundPill(); syncStage();
+      footer(); soundPill(); syncStage(); if (screen === 'hud') showMap();
       if (cur && kind !== 'touch') reveal(cur); if (screen !== 'hud' && screen !== 'title' && screen !== 'load' && !cur) focus(focusables()[0], true);
     };
     Input.onPad = on => {
@@ -8475,7 +8852,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     document.addEventListener('click', onClick);
     for (const t of ['pointerdown', 'pointerup', 'touchend', 'keydown']) document.addEventListener(t, unlock, { passive: true });
     let rz = 0;
-    addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fitLabels(); syncStage(); }); });
+    addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fitLabels(); syncStage(); if (screen === 'slope') centre($('.card.sel'), true); if (screen === 'hud') showMap(); }); });
     if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitLabels); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitLabels); }
     inputOpts();
     go('title');
