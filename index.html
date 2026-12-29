@@ -589,7 +589,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       look: { hair: 'cap', skin: 0x8d5a3b, hairColor: 0x1e1410, tipColor: 0x2fa84f, jacket: 0x2fa84f, jacket2: 0xf5e663, pants: 0x3d5a8c, pants2: 0x3d5a8c, boots: 0xc89b5a, gloves: 0x333333, eyes: 'goggles-up', lens: 0xf5e663, build: 1.2, number: '00' } },
     { id: 'modem', name: 'DJ Modem', tag: 'Good at everything', bio: 'Silver jacket, headphones, always connected.',
       stats: { speed: 3, jump: 3, agility: 3, balance: 3 },
-      look: { hair: 'headphones', skin: 0x6f4630, hairColor: 0x3be0d0, tipColor: 0x3be0d0, jacket: 0xc9d2da, jacket2: 0x12b5c9, pants: 0xe9edf0, pants2: 0xff5a1f, boots: 0xff5a1f, gloves: 0x12b5c9, eyes: 'visor', lens: 0xb6ff3b, build: 1, number: '56' } }
+      look: { hair: 'headphones', skin: 0x6f4630, hairColor: 0x3be0d0, tipColor: 0x3be0d0, jacket: 0xc9d2da, jacket2: 0x12b5c9, pants: 0xe9edf0, pants2: 0xff5a1f, boots: 0xff5a1f, gloves: 0x12b5c9, eyes: 'visor', lens: 0xb6ff3b, build: 1, number: '56' } },
+    { id: 'bucky', name: 'Bucky', tag: 'Longest boost', bio: 'Rose tinted shades, brown hoodie, never in a hurry until he is.', lock: 'bucky', boost: 1.35,   // boost: how much longer a full meter lasts
+      stats: { speed: 3, jump: 5, agility: 3, balance: 2 },
+      look: { hair: 'curls', skin: 0xe8b98f, hairColor: 0x5a3820, tipColor: 0x7d5230, jacket: 0x6b4527, jacket2: 0x4d3019, pants: 0x3a4427, pants2: 0x2c351d, boots: 0x3a2a1c, gloves: 0x1c1a18, eyes: 'rose', lens: 0xff7f9f, build: 0.88, number: '551' } }
   ];
 
   const BOARDS = [
@@ -597,12 +600,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     { id: 'flip', name: 'Flip Phone', bio: 'Springy core with extra pop.', bonus: { jump: 2 }, graphic: 'phone', colors: ['#aab6c2', '#14202b', '#8dff57'] },
     { id: 'tribal', name: 'Tribal Flame', bio: 'Deep sidecut that carves hard.', bonus: { agility: 2 }, graphic: 'tribal', colors: ['#14131a', '#ff5a1f', '#ffd23b'] },
     { id: 'checker', name: 'Checker Tank', bio: 'Wide, stiff and forgiving.', bonus: { balance: 2 }, graphic: 'checker', colors: ['#ffffff', '#111111', '#d11f3a'] },
-    { id: 'buddy', name: 'Buddy List', bio: 'A little of everything.', bonus: { speed: 0.5, jump: 0.5, agility: 0.5, balance: 0.5 }, graphic: 'bubbles', colors: ['#7fe0f5', '#ffffff', '#ffd23b'] }
+    { id: 'buddy', name: 'Buddy List', bio: 'A little of everything.', bonus: { speed: 0.5, jump: 0.5, agility: 0.5, balance: 0.5 }, graphic: 'bubbles', colors: ['#7fe0f5', '#ffffff', '#ffd23b'] },
+    { id: 'spring', name: 'Spring Time', bio: 'First flowers through the ice. Jumps past the limit.', lock: 'spring', bonus: { jump: 3 }, over: true, graphic: 'spring', colors: ['#bfeaf7', '#7ed957', '#ff8fc7'] },   // over: may pass the normal maximum
+    { id: 'coldrush', name: 'Cold Rush', bio: 'Struck gold in the ice. Big air and quick with it.', lock: 'coldrush', bonus: { jump: 2, speed: 1 }, graphic: 'coldrush', colors: ['#9fdcf7', '#ffffff', '#f5b81c'] }
   ];
+  const STAT_MAX = 7;
+  // What is locked and how it opens. Items point here with `lock`. `code` is typed on the secret screen; `hint` is shown on locked cards.
+  const LOCKS = {
+    spring: { code: 'JUMP!', name: 'Spring Time board', secret: true },
+    bucky: { code: 'HGT!', name: 'Bucky', secret: true },
+    slopes: { code: 'JESUS!', name: '4 new slopes', hint: 'Beat Avalanche Peak in time attack on medium, under 1:19.00, without the avalanche catching you.' },
+    coldrush: { name: 'Cold Rush board', hint: 'Beat Avalanche Peak in time attack on medium, under 1:19.00, without the avalanche catching you.' }
+  };
+  const TRIAL = { mode: 'time', map: 'storm', diff: 'medium', time: 79, opens: ['slopes', 'coldrush'] };
 
   function statTotal(c, b) {
     const o = {};
-    for (const k in STAT_NAMES) o[k] = Math.min(7, c.stats[k] + ((b && b.bonus[k]) || 0));
+    for (const k in STAT_NAMES) o[k] = Math.min(b && b.over ? 12 : STAT_MAX, c.stats[k] + ((b && b.bonus[k]) || 0));
     return o;
   }
 
@@ -619,8 +633,33 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       segs: [[120,.22,0,12,.9,.9,'v'],[180,.32,.4,10,1,1,''],[180,.3,-.4,10,1,1,'k'],[220,.34,0,9,1,1,'p'],[160,.3,.6,10,1,1,'c'],[180,.32,-.6,10,1,1,''],[160,.28,0,13,1,1,'K'],[200,.36,.3,9,1,1,'r'],[180,.32,-.55,10,1,1,'c'],[200,.3,.55,10,1,1,'k'],[140,.46,0,11,1,1,'p'],[200,.32,-.3,9,1,1,'rk'],[180,.3,.35,11,1,1,'c'],[130,.24,0,13,.9,.9,'v']] },
     { id: 'storm', name: 'Avalanche Peak', blurb: 'Steep, stormy, and the mountain is chasing you.', song: 'numetal', kind: 'storm', level: 3,
       theme: { sky: [0x4d6a80, 0x8aa5b5, 0xc3d3db], fog: 0xb9cbd5, fogFar: 330, sun: 0xdfeaf0, sunDir: [-0.4, 0.8, 0.2], ambient: 0xa5bccb, ground: 0x7d95a5, snow: 0xf1f7fa, shade: 0x93aebf, rock: 0x3f4a55, accent: 0xff5a1f },
-      segs: [[120,.24,0,12,.6,.6,'v'],[170,.38,.5,11,.9,-.6,'c'],[150,.34,-.5,11,-.6,.9,'t'],[140,.5,0,12,.7,.7,'k'],[180,.36,.65,10,1,-.7,''],[180,.36,-.65,10,-.7,1,'c'],[160,.34,0,14,.7,.7,'Ka'],[200,.4,.3,12,.8,.8,'t'],[180,.42,-.5,11,-.5,1,'k'],[180,.38,.6,11,1,-.6,'c'],[140,.52,0,13,.8,.8,'p'],[200,.4,-.35,12,.6,.9,'kt'],[200,.38,.45,12,.9,.4,'r'],[170,.36,0,15,.8,.8,'K'],[130,.26,0,14,.6,.6,'v']] }
+      segs: [[120,.24,0,12,.6,.6,'v'],[170,.38,.5,11,.9,-.6,'c'],[150,.34,-.5,11,-.6,.9,'t'],[140,.5,0,12,.7,.7,'k'],[180,.36,.65,10,1,-.7,''],[180,.36,-.65,10,-.7,1,'c'],[160,.34,0,14,.7,.7,'Ka'],[200,.4,.3,12,.8,.8,'t'],[180,.42,-.5,11,-.5,1,'k'],[180,.38,.6,11,1,-.6,'c'],[140,.52,0,13,.8,.8,'p'],[200,.4,-.35,12,.6,.9,'kt'],[200,.38,.45,12,.9,.4,'r'],[170,.36,0,15,.8,.8,'K'],[130,.26,0,14,.6,.6,'v']] },
+    { id: 'lodge', name: 'Cabin Fever', blurb: 'A long sunrise run past the old lodge. Nice big windows.', song: 'poppunk', kind: 'alpine', level: 3, lock: 'slopes', art: 'lodge',
+      theme: { sky: [0x4a78c8, 0xf3a9a0, 0xffe3b8], fog: 0xf7dccb, fogFar: 540, sun: 0xffdcb0, sunDir: [0.5, 0.6, -0.3], ambient: 0xc4c8ec, ground: 0x9aa4cc, snow: 0xfffaf5, shade: 0xb9bfe4, rock: 0x74707c, accent: 0xe0402a },
+      segs: [[120,.2,0,14,.6,.6,'v'],[180,.3,.1,14,.7,.7,''],[120,.26,0,15,.6,.6,'v']] },
+    { id: 'timber', name: 'Timber Line', blurb: 'Deep forest at dusk. Not every fallen tree is in the way.', song: 'poppunk', kind: 'alpine', level: 3, lock: 'slopes', art: 'timber',
+      theme: { sky: [0x1f3a5f, 0x5b7fa6, 0xf2c79a], fog: 0xb9c7d6, fogFar: 480, sun: 0xffd9a0, sunDir: [-0.55, 0.5, 0.3], ambient: 0x9fb8d8, ground: 0x6f88a8, snow: 0xf3f7ff, shade: 0x93abd0, rock: 0x565f6b, accent: 0xffb21f },
+      segs: [[120,.2,0,14,.6,.6,'v'],[180,.3,.1,14,.7,.7,''],[120,.26,0,15,.6,.6,'v']] },
+    { id: 'wires', name: 'High Voltage', blurb: 'Under the big power lines. Some of them come right down to the snow.', song: 'poppunk', kind: 'storm', level: 3, lock: 'slopes', art: 'wires',
+      theme: { sky: [0x35305c, 0x7d6aa6, 0xf0b6c8], fog: 0xc4b4d2, fogFar: 460, sun: 0xffe2ea, sunDir: [0.45, 0.7, 0.25], ambient: 0xb0a8d8, ground: 0x7f78a8, snow: 0xf7f4ff, shade: 0xa39cd0, rock: 0x474258, accent: 0xffd21f },
+      segs: [[120,.2,0,14,.6,.6,'v'],[180,.3,.1,14,.7,.7,''],[120,.26,0,15,.6,.6,'v']] },
+    { id: 'heli', name: 'Whiteout Drop', blurb: 'Out of the helicopter, into the ice caves. The avalanche never stops.', song: 'poppunk', kind: 'storm', level: 4, lock: 'slopes', art: 'heli',
+      theme: { sky: [0x0e3a5c, 0x3f86ab, 0xc9eef7], fog: 0xb4d9e6, fogFar: 420, sun: 0xe8fbff, sunDir: [-0.35, 0.8, 0.25], ambient: 0x9ed0e6, ground: 0x5f9ab8, snow: 0xeafaff, shade: 0x7db9d6, rock: 0x35566c, accent: 0xffb81c },
+      segs: [[120,.2,0,14,.6,.6,'v'],[180,.3,.1,14,.7,.7,''],[120,.26,0,15,.6,.6,'v']] }
   ];
+
+  // Every song the player can pick; `lock` as above. Titles come from AudioSys.songTitle(id).
+  const SONG_LIST = [{ id: 'punk' }, { id: 'trance' }, { id: 'bigbeat' }, { id: 'numetal' }, { id: 'poppunk', lock: 'slopes' }];
+
+  // Unlocks live in the save file under `open`. Game installs the real store; until then everything with a lock is shut.
+  const Unlocks = {
+    store: {}, onOpen: null,
+    has(key) { return !key || this.store[key] === true; },
+    isOpen(item) { return !item || !item.lock || this.has(item.lock); },
+    open(key) { if (this.has(key) || !LOCKS[key]) return false; this.store[key] = true; if (this.onOpen) this.onOpen(key); return true; },
+    // Returns {key, name, fresh} for a right code, null for a wrong one.
+    tryCode(text) { const key = Object.keys(LOCKS).find(k => LOCKS[k].code && LOCKS[k].code === text); return key ? { key, name: LOCKS[key].name, fresh: this.open(key) } : null; }
+  };
 
   const DIFFS = {
     easy:   { id: 'easy', name: 'Easy', blurb: 'Steering help, soft landings, relaxed rival.', assist: 1.2, crash: 1.5, aiSpeed: 0.88, rubber: 0.10, obstacles: 0.5, avalanche: 0.85 },
@@ -628,7 +667,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     hard:   { id: 'hard', name: 'Hard', blurb: 'More trees, fast rival, no mercy.', assist: 0.2, crash: 0.8, aiSpeed: 1.06, rubber: 0.03, obstacles: 1.6, avalanche: 1.03 }
   };
 
-  Object.assign(globalThis, { CHARS, BOARDS, MAPS, DIFFS, STAT_NAMES, statTotal });
+  Object.assign(globalThis, { CHARS, BOARDS, MAPS, DIFFS, STAT_NAMES, STAT_MAX, LOCKS, TRIAL, SONG_LIST, Unlocks, statTotal });
 })();
 
 </script>
@@ -3475,7 +3514,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       map, diff, length, group, cx, curve, cosT, w, lim, H0, H, normal, d, toX,
       kickers, rails, railX, railY, obstacles, near, avalancheZ, rng, update, dispose,
       // extras beyond the contract
-      lane, flats, baseY, sideL: z => at(z, 6), sideR: z => at(z, 7)
+      lane, flats, baseY, sideL: z => at(z, 6), sideR: z => at(z, 7), routes: []   // routes: shortcuts, each {z0, z1, cx(z), w(z)}
     };
   }
 
@@ -8617,12 +8656,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   // ---------------------------------------------------------------- save data
   const Save = {
-    opts: null, last: null, best: null, ghosts: null, ok: true,
+    opts: null, last: null, best: null, ghosts: null, open: null, ok: true,
     defaults() {
       return {
-        opts: { music: 0.7, sfx: 0.8, display: 'sharp', shake: !reducedMotion, vibrate: true, sens: 1, invert: false, swap: false },
+        opts: { music: 0.7, sfx: 0.8, display: 'sharp', shake: !reducedMotion, vibrate: true, sens: 1, invert: false, swap: false, minimap: true, song: 'auto' },
         last: { mode: 'race', diff: 'easy', map: MAPS[0].id, char: CHARS[0].id, board: BOARDS[0].id, rival: 'random' },
-        best: {}, ghosts: {}
+        best: {}, ghosts: {}, open: {}
       };
     },
     load() {
@@ -8637,12 +8676,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       base.opts.music = clamp01(+base.opts.music || 0); base.opts.sfx = clamp01(+base.opts.sfx || 0);
       if (base.opts.display !== '480p') base.opts.display = 'sharp';
       base.opts.sens = clamp(+base.opts.sens || 1, 0.5, 1.5);
+      if (base.opts.song !== 'auto' && !has(SONG_LIST, base.opts.song)) base.opts.song = 'auto';
+      const open = obj(raw.open);
+      for (const k in LOCKS) if (open[k] === true) base.open[k] = true;
+      this.open = Unlocks.store = base.open; Unlocks.onOpen = () => this.write();
+      const free = (list, id) => list.some(o => o.id === id && Unlocks.isOpen(o));
       const l = obj(raw.last);
       if (['race', 'time', 'trick'].includes(l.mode)) base.last.mode = l.mode;
       if (Object.prototype.hasOwnProperty.call(DIFFS, l.diff)) base.last.diff = l.diff;
-      if (has(MAPS, l.map)) base.last.map = l.map;
-      if (has(CHARS, l.char)) base.last.char = l.char;
-      if (has(BOARDS, l.board)) base.last.board = l.board;
+      if (free(MAPS, l.map)) base.last.map = l.map;
+      if (free(CHARS, l.char)) base.last.char = l.char;
+      if (free(BOARDS, l.board)) base.last.board = l.board;
       if (l.rival === 'random' || has(CHARS, l.rival)) base.last.rival = l.rival;
       const best = obj(raw.best), ghosts = obj(raw.ghosts);
       for (const mode of ['race', 'time', 'trick']) for (const m of MAPS) for (const d in DIFFS) {
@@ -8663,7 +8707,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const keys = Object.keys(this.ghosts), newest = keys[keys.length - 1];
       // When storage is full, save fewer ghosts. The ones in memory stay.
       for (const ghosts of [this.ghosts, newest ? { [newest]: this.ghosts[newest] } : {}, {}]) {
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify({ opts: this.opts, last: this.last, best: this.best, ghosts })); return (this.ok = true); }
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify({ opts: this.opts, last: this.last, best: this.best, open: this.open, ghosts })); return (this.ok = true); }
         catch (e) { this.ok = false; }
       }
       return false;
@@ -8994,7 +9038,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const s = this.stats;
         if (!this.named && this.phaseT > 2.5) {
           this.named = true;
-          const song = AudioSys.songTitle(this.map.song);
+          const song = AudioSys.songTitle(Game.songFor(this.map));
           if (song) UI.toast('Now playing: ' + song.title, song.style);
         }
         s.topSpeed = Math.max(s.topSpeed, p.speed);
@@ -9276,7 +9320,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (UI.screen !== 'load') UI.go('load', cfg);
       UI.cfg = cfg;
       call(stage, 'show', 'none', {});
-      call(AudioSys, 'preload', lookup(MAPS, cfg.map).song, true);   // composed in the background while the slope is built
+      call(AudioSys, 'preload', this.songFor(lookup(MAPS, cfg.map)), true);   // composed in the background while the slope is built
       await nextFrame(); await nextFrame();
       if (my !== token) return;
       if (race) { race.dispose(); race = null; renderer.renderLists.dispose(); }
@@ -9288,7 +9332,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         next.buildScenery(); if (!await alive(0.75)) return;
         next.addLights(); next.spawn();
         renderer.compile(next.scene, next.camera); if (!await alive(0.9)) return;
-        await Promise.race([Promise.resolve(call(AudioSys, 'preload', next.map.song)).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+        await Promise.race([Promise.resolve(call(AudioSys, 'preload', this.songFor(next.map))).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
         if (!await alive(1)) return;
         // The first real draw uploads every texture and shader, so do it while the loading screen is still up.
         next.camera.aspect = view.w / view.h; next.camera.updateProjectionMatrix();
@@ -9312,21 +9356,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       };
       if (cfg.mode === 'race') {
         const rid = c.rival && (c.rival.id || c.rival.char || c.rival);
-        const pool = CHARS.filter(x => x.id !== cfg.char);
+        const pool = CHARS.filter(x => x.id !== cfg.char && Unlocks.isOpen(x));
         cfg.rival = CHARS.some(x => x.id === rid) && rid !== cfg.char ? rid : pool[Math.floor(Math.random() * pool.length)].id;
-        const boards = BOARDS.filter(x => x.id !== cfg.board);
+        const boards = BOARDS.filter(x => x.id !== cfg.board && !x.lock);
         const bid = c.rivalBoard || (c.rival && c.rival.board);
         cfg.rivalBoard = BOARDS.some(x => x.id === bid) ? bid : boards[Math.floor(Math.random() * boards.length)].id;
       }
       return cfg;
     },
+    // The player's pick if it is open, otherwise the slope's own song.
+    songFor(map) {
+      const pick = SONG_LIST.find(s => s.id === Save.opts.song);
+      return pick && Unlocks.isOpen(pick) ? pick.id : map.song;
+    },
+    // Called when the song option changes: takes effect at once while a slope is running.
+    songChanged() { if (race && (this.state === 'pause' || this.state === 'race' || this.state === 'count')) AudioSys.playSong(this.songFor(race.map)); },
     // Shows the first frame of a race that is ready to go.
     begin() {
       this.state = 'count'; this.results = null; Input.mode = 'play';
       race.camera.aspect = view.w / view.h; race.camera.updateProjectionMatrix();
       race.chase.snap(race.player, race.world);
       UI.go('hud', race.cfg);
-      AudioSys.duck(false); AudioSys.playSong(race.map.song);
+      AudioSys.duck(false); AudioSys.playSong(this.songFor(race.map));
       Quality.clear(); lastT = 0;
       if (document.hidden || this.contextLost) this.pause();
     },
