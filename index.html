@@ -8819,7 +8819,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     sec('check', `${head('Test controls')}<div class="paper checks">
       <div><h2>Controller</h2><p class="padstate" role="status"></p><p class="padlive"></p>
-        <ol><li>Tap Find controller.</li><li>Press A on the controller. iPhones hide it until you do.</li><li>Still nothing? Turn it off and on, and check it says Connected in Settings, Bluetooth.</li></ol>
+        <ol><li>Tap Find controller. iPhones hide it until you touch the screen.</li><li>Press A on the controller.</li><li>Still nothing? Turn it off and on, and check it says Connected in Settings, Bluetooth.</li></ol>
         ${btn('find', 'Find controller', 'go')}</div>
       <div><h2>Touch</h2><p class="tapstate"></p><p>If taps land beside your finger, tap the three targets and the game will correct for it.</p>
         ${btn('aim', 'Fix tap position', 'go')}<p class="detail"></p></div>
@@ -9469,15 +9469,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   // ---------------------------------------------------------------- footer: button hints and controller status
+  // iPhones and iPads send no controller input to a page until it has been touched, and a page cannot ask for it. So do not promise that A works yet.
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const asleep = () => IOS && !Input.padConnected && screen === 'title';
   function footer() {
     const dev = Input.last, hints = HINTS[screen] || [];
     document.body.dataset.device = dev;
     const one = h => `<span>${dev === 'pad' ? h[0].split(' ').map(glyph).join('') : h[1].split(' ').map(keycap).join('')}${h[2]}</span>`;
-    const pill = PILL_ON.includes(screen) ? `<div class="pill ${Input.padConnected ? 'on' : ''}" data-act="check">${ICON.pad}<span>${Input.padConnected ? esc(Input.padName) : 'Press any button on your controller'}</span></div>` : '';
+    const pill = PILL_ON.includes(screen) ? `<div class="pill ${Input.padConnected ? 'on' : ''}" data-act="check">${ICON.pad}<span>${Input.padConnected ? esc(Input.padName) : asleep() ? 'Tap first, then use your controller' : 'Press any button on your controller'}</span></div>` : '';
     const html = `<div class="hints">${dev === 'touch' ? '' : hints.map(one).join('')}</div>${pill}`;
     const f = $('#foot'); if (f._html !== html) { f._html = html; f.innerHTML = html; }
     const bk = $('.boost .key'); if (bk) bk.innerHTML = dev === 'touch' ? '' : dev === 'pad' ? glyph('RB') : keycap('E');
-    const pr = $('.prompt'); if (pr) pr.innerHTML = dev === 'key' ? `Press ${keycap('Enter')} to start` : `Press ${glyph('A')} or tap to start`;
+    const pr = $('.prompt'); if (pr) pr.innerHTML = asleep() ? 'Tap to start' : dev === 'key' ? `Press ${keycap('Enter')} to start` : `Press ${glyph('A')} or tap to start`;
   }
   function soundPill() {              // some browsers only start sound from a tap or key, not from a controller
     let locked = false;
