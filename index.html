@@ -685,7 +685,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
-// AudioSys: five original loops plus every sound effect, all generated in code.
+// AudioSys: six original loops plus every sound effect, all generated in code.
 //
 // Music: a background worker synthesises the notes into a few circular "bus" buffers, then an
 // OfflineAudioContext runs those buses through amps, filters, delay, reverb and a compressor, also off the
@@ -1550,6 +1550,126 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           S.drum('dr', 'tomHi', 21, 22, '...........xx...', 0.55, -0.3); S.drum('dr', 'tomMid', 21, 22, '.............x..', 0.6); S.drum('dr', 'tomLow', 21, 22, '..............xx', 0.7, 0.3);
           for (const b of [2, 6, 14]) S.drum('dr', 'crash', b, b + 1, 'X...............', 0.38);
           S.riser('wt', 9, 1, 0.2); S.riser('wt', 17, 1, 0.2); S.riser('wt', 0, 2, 0.12);
+        }
+      },
+
+      // Pop punk in E: bouncy 3-3-2 clean riff, palm-muted verse, sung hook, half-time bridge, harmonised last chorus.
+      poppunk: {
+        title: 'Curfew Was an Hour Ago', style: 'Pop punk', bpm: 172, bars: 44, root: 64, minor: false, rms: 0.175,
+        mix: {
+          dr: { st: 1, g: 0.95, rev: 0.08 }, bs: { g: 0.42, drive: 3.2, lp: 3000 },
+          gl: { g: 0.4, amp: 9, pan: -0.9, rev: 0.05 }, gr: { g: 0.4, amp: 8, pan: 0.9, rev: 0.05 },
+          cl: { g: 0.6, hp: 130, drive: 2.8, pan: -0.25, rev: 0.16, dly: 0.24 },
+          ld: { g: 0.17, amp: 5, lead: 1, pan: 0.3, rev: 0.16, dly: 0.16 },
+          vx: { st: 1, g: 1, hp: 240, rev: 0.2, dly: 0.16 }
+        },
+        delay: 3, fb: 0.28, dyn: [[0, 1], [4, 0.97], [8, 0.84], [16, 0.9], [20, 1], [28, 0.84], [32, 0.92], [36, 1]],
+        build(S) {
+          const lead = { id: 'lead', w: 'saw', uni: 2, det: 6, wide: 0, cut: 3600, d: 0.5, s: 0.8, r: 0.03, vib: 1.4, slide: -1, st: 0.012, gate: 0.96 };
+          // the "singer": a nasal vowel for character over a rounder tone that carries the tune
+          const sing = { id: 'sing', w: 'saw', uni: 3, det: 9, wide: 0.35, form: [1250, 2050, 3100], a: 0.012, d: 0.4, s: 0.85, r: 0.06, vib: 1.5, slide: -1.4, st: 0.025, gate: 0.94 };
+          const tune = { id: 'tune', w: 'saw', uni: 2, det: 8, wide: 0.3, cut: 4200, env: 2600, ed: 0.12, a: 0.008, d: 0.4, s: 0.8, r: 0.05, vib: 1.5, slide: -1.4, st: 0.025, gate: 0.94 };
+          const gang = { id: 'gang', w: 'saw', uni: 5, det: 24, wide: 0.95, form: VOWEL.oh, a: 0.03, d: 0.5, s: 0.85, r: 0.12, vib: 0.8, slide: -1.5, st: 0.04, gate: 0.96 };
+          const vocal = (bar, str, g) => { S.line('vx', bar, str, tune, g * 0.55); S.line('vx', bar, str, sing, g); };
+          const octaves = (bar, str, g) => { S.line('ld', bar, str, lead, g); S.line('ld', bar, str, lead, g, 0, -12); };
+          const R = { E: 'e2', F: 'f#2', G: 'g#2', A: 'a2', B: 'b2', C: 'c#3' };
+          const ring = (bar, c, hits, end) => hits.forEach((s, i) => S.gtr(bar * 16 + s, (hits[i + 1] || end || 16) - s, midi(R[c]), false, POWER, 1));
+          const mutes = (bar, c, open) => { // palm-muted 8ths with a few opened up
+            for (let s = 0; s < 16; s += 2) S.gtr(bar * 16 + s, 2, midi(R[c]), !open.includes(s), open.includes(s) ? POWER : FIFTH, open.includes(s) ? 1 : 0.9);
+          };
+          const bass = (bar, str) => str.split('|').forEach((t, i) => t.trim().split(' ').forEach((n, k) => S.pick('bs', (bar + i) * 16 + k * 2, 2, midi(n), k & 1 ? 0.8 : 0.95)));
+          const clean = (bar, str, g) => { for (const e of parse(str)) S.pick('cl', bar * 16 + e.s, e.l + 1, e.m, g, 0.12); };
+          const riff = 'e3:3 b3:3 g#4:2 f#4:3 b3:3 e4:2 | a3:3 e4:3 c#5:2 b4:3 e4:3 a4:2 | c#3:3 g#3:3 e4:2 d#4:3 g#3:3 c#4:2 | b3:3 f#4:3 d#5:2 c#5:2 b4:2 f#4:2 d#4:2';
+          const riffHi = 'r:6 b4:2 g#4:3 e4:3 g#4:2 | r:6 e5:2 c#5:3 a4:3 c#5:2 | r:6 g#4:2 e4:3 c#4:3 e4:2 | r:6 f#5:2 d#5:2 d#5:2 b4:2 f#4:2';
+          const RF = 'EACB'.split(''), V = 'EEAACCAB'.split(''), CH = 'EBFACGAB'.split('');
+          const hook = 'b4:2 e5:2 e5:2 g#5:4 f#5:2 e5:4 | f#5:6 g#5:2 f#5:2 d#5:4 b4:2 | c#5:2 f#5:2 f#5:2 a5:4 g#5:2 f#5:4 | e5:8 r:2 c#5:2 e5:2 f#5:2 |' +
+            'g#5:6 e5:2 g#5:2 b5:4 g#5:2 | b5:4 g#5:2 f#5:2 d#5:6 b4:2 | c#5:2 e5:2 e5:2 a5:4 g#5:2 a5:4 |';
+          const under = 'g#4:2 b4:2 b4:2 e5:4 d#5:2 b4:4 | d#5:6 e5:2 d#5:2 b4:4 f#4:2 | a4:2 c#5:2 c#5:2 f#5:4 e5:2 c#5:4 | c#5:8 r:2 a4:2 c#5:2 d#5:2 |' +
+            'e5:6 c#5:2 e5:2 g#5:4 e5:2 | g#5:4 d#5:2 d#5:2 b4:6 g#4:2 | a4:2 c#5:2 c#5:2 e5:4 e5:2 e5:4 | f#5:8';
+          const low = 'e2 e2 e2 e2 e2 e2 d#2 c#2 | b1 b1 b1 b1 b1 b1 a1 g#1 | f#1 f#1 f#1 f#1 a1 a1 c#2 g#1 | a1 a1 a1 e2 e2 c#2 a1 b1 |' +
+            'c#2 c#2 c#2 c#2 e2 e2 c#2 a1 | g#1 g#1 g#1 g#1 b1 b1 d#2 g#1 | a1 a1 a1 a1 c#2 c#2 e2 a1 | b1 b1 d#2 d#2 f#2 f#2 d#2 b1';
+          const bounce = [0, 3, 6, 8, 11, 14], push = [0, 6, 8, 12, 14];
+
+          // 0-4 clean riff, 4-8 riff with the band, 8-16 verse, 16-20 pre, 20-28 chorus, 28-32 half-time bridge, 32-36 build, 36-44 last chorus
+          clean(0, riff, 1.5); clean(4, riff, 0.8); clean(4, riffHi, 0.55);
+          clean(2, riffHi.split('|').slice(2).join('|'), 0.7);
+          every(2, 4, 1, (b, i) => S.pick('bs', b * 16, i ? 8 : 16, midi(i ? 'b1' : 'c#2'), 0.9));
+          S.riff(3, 'r:8 b2:2 pb2:2 pb2:2 pb2:2', POWER, 0.9);
+          every(4, 8, 1, (b, i) => ring(b, RF[i], bounce));
+          bass(4, 'e2 e2 e2 b1 e2 e2 g#1 g#1 | a1 a1 a1 e2 a1 a1 b1 b1 | c#2 c#2 c#2 g#1 c#2 c#2 c#2 c#2 | b1 b1 b1 f#1 b1 b1 a1 f#1');
+          octaves(4, 'b4:6 g#4:6 b4:4 | c#5:6 a4:6 c#5:4 | e5:6 c#5:6 e5:4 | d#5:6 f#5:6 b4:4', 0.7);
+          every(8, 16, 1, (b, i) => mutes(b, V[i], i === 7 ? [0, 4, 8, 10, 12, 14] : i & 1 ? [0, 6, 12] : [0]));
+          bass(8, 'e2 e2 e2 e2 e2 e2 e2 e2 | e2 e2 e2 e2 b1 b1 g#1 g#1 | a1 a1 a1 a1 a1 a1 a1 a1 | a1 a1 a1 a1 e2 e2 c#2 b1 |' +
+            'c#2 c#2 c#2 c#2 c#2 c#2 c#2 c#2 | c#2 c#2 c#2 c#2 g#1 g#1 c#2 b1 | a1 a1 a1 a1 c#2 c#2 e2 c#2 | b1 b1 d#2 d#2 f#2 f#2 b1 g#1');
+          vocal(8, 'r:2 b4:2 b4:2 g#4:2 b4:4 b4:2 g#4:2 | g#4:2 a4:2 g#4:2 f#4:2 e4:8 | r:2 c#5:2 c#5:2 a4:2 c#5:4 c#5:2 a4:2 | c#5:2 b4:2 a4:2 g#4:2 e4:8 |' +
+            'r:2 e5:2 e5:2 c#5:2 e5:4 d#5:2 c#5:2 | e5:2 d#5:2 c#5:2 b4:2 g#4:8 | c#5:4 c#5:2 e5:4 c#5:2 a4:4 | b4:4 d#5:4 f#5:8', 0.42);
+          clean(9, 'r:8 b4:2 g#4:2 f#4:2 e4:2 | r:16 | r:8 e5:2 c#5:2 b4:2 a4:2 | r:16 | r:8 g#4:2 e4:2 d#4:2 c#4:2', 0.7);
+          every(16, 19, 1, (b, i) => ring(b, 'FGA'[i], [0, 6, 12]));
+          ring(19, 'B', [0, 3, 6], 10);                                // everybody stops, the drums run up to the chorus
+          bass(16, 'f#1 f#1 f#1 f#1 f#1 f#1 f#1 f#1 | g#1 g#1 g#1 g#1 g#1 g#1 g#1 g#1 | a1 a1 a1 a1 c#2 c#2 e2 c#2 | b1 b1 b1 b1');
+          vocal(16, 'a4:4 c#5:4 f#5:6 e5:2 | d#5:6 b4:2 d#5:4 g#5:4 | e5:4 a5:6 g#5:2 e5:4 | f#5:10', 0.46);
+          for (const a of [20, 36]) {
+            const last = a === 36;
+            every(a, a + 8, 1, (b, i) => (last && i === 7 ? ring(b, 'B', [0, 3, 6], 16) : ring(b, CH[i], i % 4 === 3 ? bounce : push)));
+            bass(a, last ? low.slice(0, low.lastIndexOf('|')) + '| b1 b1 b1 b1' : low);
+            vocal(a, hook + (last ? ' b5:10' : ' b5:6 a5:2 f#5:4 d#5:4'), 0.5);
+            octaves(a, hook + (last ? ' b5:10' : ' b5:6 a5:2 f#5:4 d#5:4'), last ? 0.6 : 0.42);
+          }
+          S.line('vx', 36, under, gang, 0.36);
+          clean(43, 'r:8 b4:2 f#4:2 d#4:2 b3:2', 0.85);                // pick-up back into the riff
+          // bridge: clean chords and a crowd singing along, then the guitars creep back in
+          const arp = { C: 'c#3:3 g#3:3 c#4:2 e4:3 g#4:3 e4:2', A: 'a2:3 e3:3 a3:2 c#4:3 e4:3 c#4:2', E: 'e3:3 b3:3 e4:2 g#4:3 b4:3 g#4:2', B: 'b2:3 f#3:3 b3:2 d#4:3 f#4:3 d#4:2', F: 'f#3:3 c#4:3 f#4:2 a4:3 c#5:3 a4:2' };
+          'CAEBCAFB'.split('').forEach((c, i) => {
+            clean(28 + i, arp[c], i < 4 ? 0.95 : 0.8);
+            if (i < 4) { ring(28 + i, c, [0]); for (const [s, l] of [[0, 6], [6, 6], [12, 4]]) S.pick('bs', (28 + i) * 16 + s, l, midi(R[c]) - (c === 'E' ? 0 : 12), 0.95); }
+            else if (i < 7) mutes(28 + i, c, i === 6 ? [0, 6, 12] : [0]);
+          });
+          ring(35, 'B', [0, 2, 4, 6, 8, 10, 12, 14]);
+          bass(32, 'c#2 c#2 c#2 c#2 c#2 c#2 c#2 b1 | a1 a1 a1 a1 a1 a1 a1 g#1 | f#1 f#1 f#1 f#1 a1 a1 c#2 c#2 | b1 b1 b1 b1 d#2 d#2 f#2 d#2');
+          const whoa = 'g#4:4 c#5:6 e5:6 | e5:6 c#5:10 | b4:4 e5:6 g#5:6 | f#5:6 d#5:10 | g#4:4 c#5:6 e5:6 | e5:6 a5:10 | a5:6 f#5:6 c#5:4 | b4:4 d#5:4 f#5:4 b5:4';
+          S.line('vx', 28, whoa, gang, 0.62); S.line('vx', 28, whoa, tune, 0.2);
+
+          const D = (name, bar, pats, g, pan) => S.drum('dr', name, bar, bar + pats.length, pats, g, pan);
+          const KIT = [['kickRock', 0.9, 0], ['snareRock', 0.82, 0], ['tomHi', 0.55, -0.35], ['tomMid', 0.6, 0], ['tomLow', 0.65, 0.35], ['crash', 0.4, 0.2]];
+          const fill = (bar, ...pats) => pats.forEach((p, i) => p && D(KIT[i][0], bar, [p], KIT[i][1], KIT[i][2]));
+          // two beats: a bouncy four and a flat-out double-time one
+          const four = (a, b, top) => {
+            S.drum('dr', 'kickRock', a, b, ['X.....x.X.x.....', 'X.....x.X.....x.'], 0.9);
+            S.drum('dr', 'snareRock', a, b, ['....X.......X...', '....X..o....X..o'], 0.82);
+            S.drum('dr', top, a, b, top === 'hat' ? 'X.-.x.-.X.-.x.-.' : 'x...x...x...x...', top === 'hat' ? 0.26 : 0.22, -0.3);
+          };
+          const fast = (a, b) => {
+            S.drum('dr', 'kickRock', a, b, ['X...X..xX...X...', 'X...X...X..xX.x.'], 0.88);
+            S.drum('dr', 'snareRock', a, b, ['..X...X...X...X.', '..X...X...X...Xo'], 0.8);
+            S.drum('dr', 'ride', a, b, 'x...x...x...x...', 0.25, 0.35);
+            S.drum('dr', 'hat', a, b, 'x.-.x.-.x.-.x.-.', 0.2, -0.3);
+          };
+          const crash = (...bars) => bars.forEach((b) => D('crash', b, ['X...............'], 0.42, 0.2));
+          D('hat', 0, ['x...x...x...x...', 'x...x...x...x...', 'x.-.x.-.x.-.x.-.', 'x.-.x.-.........'], 0.24, -0.3);
+          D('rim', 0, ['....x.......x...', '....x.......x...'], 0.3, 0.2);
+          D('kickRock', 2, ['X.....x.X.......'], 0.85); D('snareRock', 2, ['....X.......X...'], 0.6);
+          fill(3, 'X.....x.X.......', '....X...x.xxX...', '.............x..', '..............x.', '...............x');
+          fast(4, 7); crash(4, 6);
+          fill(7, 'X...X...X.......', '..X...X.X.xx....', '............xx..', '..............x.', '...............x');
+          four(8, 15, 'hat'); crash(8, 12); D('hatOpen', 9, ['..............x.', REST, '..............x.', REST, '..............x.'], 0.24, -0.3);
+          fill(11, '', '.............xxx');
+          fill(15, 'X.....x.X.......', '....X...XoxoX.xx', '..........x.....', '.............x..'); D('hat', 15, ['X.-.x.-.........'], 0.26, -0.3);
+          D('kickRock', 16, ['X.....x.....x...', 'X.....x.....x...', 'X...X...X...X...'], 0.9);
+          D('snareRock', 16, ['....X.......X...', '....X.......X...', 'x.x.x.x.x.x.x.x.'], 0.74);
+          D('tomLow', 16, ['..x...x...x...x.', '..x...x...x...x.'], 0.42, 0.35); D('hatOpen', 16, ['x...x...x...x...', 'x...x...x...x...'], 0.2, -0.3); crash(16);
+          fill(19, 'X..X..X.........', 'X..X..X...xxXx..', '............x.x.', '.............xx.', '..............xX', 'X..x..x.........');
+          fast(20, 23); four(24, 27, 'crash'); crash(20, 22);
+          fill(23, 'X...X...X.......', '..X...X.XxX..xx.', '...........xx...', '..............x.', '...............x');
+          fill(27, 'X.....x.X...X...', '....X...X.xxX.xx', '.........x......', '.............x..');
+          D('kickRock', 28, ['X.........x.....', 'X.....x...x.....', 'X.........x.....', 'X.....x...x...x.'], 0.92);
+          D('snareRock', 28, ['........X.......', '........X.......', '........X.......', '........X....o.x'], 0.78);
+          S.drum('dr', 'ride', 28, 32, 'x...x...x...x...', 0.28, 0.35); crash(28, 30);
+          D('kickRock', 32, ['X...X...X...X...', 'X...X...X...X...', 'X...X...X...X...', 'X...X...X...X...'], 0.85);
+          D('tomLow', 32, ['x.-.x.-.x.-.x.-.', 'x.-.x.-.x.-.x.xx'], 0.45, 0.35); D('tomMid', 32, ['..-...-...-...-.', '..x...x...x.x...'], 0.4, -0.2);
+          D('snareRock', 33, ['........-...-...', 'x...x...x...x.x.', 'x.x.x.x.xxxxXXXX'], 0.72);
+          S.riser('vx', 34, 2, 0.2);
+          four(36, 40, 'crash'); fill(39, '', '.........xxx.xxx'); fast(40, 43); crash(36, 38, 40, 42);
+          fill(43, 'X..X..X.........', 'X..X..X...x.xxXX', '........x.......', '.........x.x....', '', 'X..x..x.........');
         }
       }
     };
