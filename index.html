@@ -3293,7 +3293,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (q.type === 'window') {
         r.house = { z0: zg, z1: zg + HL, half: 5.4, h: 7.2 };
         for (const z of [zg, zg + HL]) r.glass.push(Object.assign(spot(z), { y: r.floor(z), w: 9.4, h: 5.6, broken: false }));
-      } else if (q.type === 'hill') r.kickers.push({ z: zg, d: 0, hw: r.half + 1.5, len: 22, h: 4.4, big: true, rail: false, snow: true, w: 2 * r.half + 3 });
+      } else if (q.type === 'hill') r.kickers.push({ z: zg, d: 0, hw: r.half + 3.5, len: 22, h: 4.4, big: true, rail: false, snow: true, w: 2 * r.half + 7 });
       else {
         const log = q.type === 'log', len = log ? 40 : 116, a = zg - 1, b = zg + len, ya = r.floor(a) + (log ? 0.45 : 0.3), yb = r.floor(b) + (log ? 0.5 : 0.35);
         r.rails.push({ z0: a, z1: b, d: 0, h: 0.4, kind: q.type, wide: 2.8, route: r, px: r.cx, py: z => { const t = (z - a) / (b - a); return lerp(ya, yb, t) - (log ? 0 : 5 * t * (1 - t)); } });
@@ -3397,7 +3397,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     });
     const KF = new Float64Array(kN * 8);
-    allK.forEach((k, i) => KF.set([k.x, k.z, k.sin, k.cos, k.hw, k.len, k.h, k.rail ? 1 : 0], i * 8));
+    allK.forEach((k, i) => KF.set([k.x, k.z, k.sin, k.cos, k.hw, k.len, k.h, k.rail ? 1 : k.snow ? 2 : 0], i * 8));
     function kickH(i, x, z) {
       const o = i * 8, dx = x - KF[o], dz = z - KF[o + 1], sn = KF[o + 2], cs = KF[o + 3], len = KF[o + 5];
       const al = dx * sn + dz * cs;
@@ -3408,7 +3408,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const t = al / len + 1, isRail = KF[o + 7] === 1;
       // jump ramps keep curving up to the lip; rail ramps flatten so you roll straight onto the rail
       let h = KF[o + 6] * (isRail ? t * t * (3 - 2 * t) : t * t * (0.6 + 0.4 * t));
-      const edge = isRail ? 0.5 : 1.3, m = wd - ac;
+      const edge = isRail ? 0.5 : KF[o + 7] === 2 ? 4 : 1.3, m = wd - ac;
       if (m < edge) { const e = m / edge; h *= e * e * (3 - 2 * e); }
       return h;
     }
@@ -3507,8 +3507,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for (const r of routes) if (r.type !== 'window') {
       const rows = r.type === 'hill' ? [6, 9.5] : r.type === 'log' ? [10, 18] : [18, 34];
       rows.forEach((a, j) => { for (let q = -6.2 + (j & 1) * 1.1; q <= 6.3; q += 2.3) {
-        const z = r.gate + a + rng() * 1.5, x = r.cx(z) + q / r.cosT(z), v = rng();
-        obstacles.push({ x, z, y: H0(x, z), r: 0.85 + v * 0.35, h: 1 + v * 0.6, kind: 'rock' });
+        const z = r.gate + a + (rng() - 0.5) * 6, x = r.cx(z) + (q + (rng() - 0.5) * 0.9) / r.cosT(z), v = rng();
+        obstacles.push({ x, z, y: H0(x, z), r: 0.7 + v * 0.6, h: 0.9 + v * 0.8, kind: 'rock' });
       } });
     }
     // icicles: they hang from the roof of a cave until the player comes near
@@ -3711,7 +3711,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const push = (x, y, z, n, c, u, v) => { P.push(x, y, z); N.push(n.x, n.y, n.z); C.push(c.r, c.g, c.b); U.push(u, v); return P.length / 3 - 1; };
       for (let i = 0; i < kN; i++) {
         const k = allK[i]; if (!!k.snow !== plain) continue;
-        const edge = k.rail ? 0.5 : 1.3, iw = k.hw - edge;
+        const edge = k.rail ? 0.5 : plain ? 4 : 1.3, iw = k.hw - edge;
         const ac = [-k.hw, -k.hw + edge * 0.33, -k.hw + edge * 0.66, -iw, -iw * 0.5, 0, iw * 0.5, iw, k.hw - edge * 0.66, k.hw - edge * 0.33, k.hw];
         const nz = Math.round(k.len / 1), nc = ac.length;
         const pos = (al, a, lift) => {
@@ -4696,7 +4696,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (let i = 0; i <= n; i++) {
         const z = lerp(q.z0 - 3, q.z1 + 2.5, i / n), R0 = lerp(0.78, 0.42, i / n), t = clamp((z - q.z0) / (q.z1 - q.z0), -0.1, 1.08), y = lerp(q.py(q.z0), q.py(q.z1), t) - R0 - 0.02, x = q.px(z), c = [x, y, z, R0];
         if (p) { const m = ch(p[2]).solid.at(0, 0, 0); m.beam(p[0], p[1], p[2], c[0], c[1], c[2] + 0.05, p[3], c[3], 10, bark[i & 1], bark[(i + 1) & 1]);
-          if (i > 3) for (let k = 0; k < 2; k++) { const e = k ? 1 : -1, l = rng.r(0.9, 2.6); m.beam(c[0], c[1], c[2], c[0] + e * l, c[1] - rng.r(-0.1, 0.8), c[2] + rng.r(0.2, 1.2), 0.13, 0.03, 5, 0x5a3e2c); if (i > 8) m.ball(c[0] + e * l, c[1] - 0.5, c[2] + 0.8, 0.9, 0.5, 1, 6, 3, i & 1 ? P.green : P.green2); } }
+          if (i > 3) for (let k = 0; k < 2; k++) { const e = k ? 1 : -1, l = rng.r(0.9, 2.6); m.beam(c[0], c[1], c[2], c[0] + e * l, c[1] - rng.r(-0.1, 0.8), c[2] + rng.r(0.2, 1.2), 0.13, 0.03, 5, 0x5a3e2c); if (i > 8) m.ball(c[0] + e * l, c[1] - 0.5, c[2] + 0.8, 1, 0.45, 1.1, 7, 4, i & 1 ? P.green : P.green2, { top: P.snow, line: 0.35 }); } }
         p = c;
       }
       { const z = q.z0 - 3, x = q.px(z), y = q.py(q.z0) - 0.8, m = ch(z).solid.at(x, y, z, yawR(r, z)); m.rock(0, 0, [[1.1, -1.4, 0x4a3324], [1.5, -0.4, 0x5d412d], [1.2, 0.25, 0x4a3324]], 8, rng, { snow: P.snow, jit: 0.25 }); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, l = rng.r(1.4, 2.4); if (Math.sin(a) > 0.5) continue; m.beam(0, -0.4, 0, Math.cos(a) * l, Math.sin(a) * l - 0.5, -rng.r(0.4, 1.2), 0.2, 0.03, 5, 0x5a3e2c); } }
@@ -4778,9 +4778,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     function helicopter() { // the riders stand on its skids at x = -2 and 2, feet at y = 0
       const m = new Mesher(light, R.w), y1 = 0xffb81c, w1 = 0xf4f8fa, dk = 0x1e2a38, rot = new Mesher(light, R.w);
-      m.ball(0, 2.1, 0.6, 1.45, 1.4, 2.7, 14, 9, w1); m.box(0, 1.2, -0.4, 2.7, 0.9, 3.6, y1, { bot: true }); m.ball(0, 2.35, 2.05, 1.18, 0.95, 1.35, 12, 7, 0x24435e); m.beam(0, 2.6, -1.6, 0, 3.1, -7.4, 0.62, 0.2, 9, w1, y1);
+      m.ball(0, 2.1, 0.6, 1.45, 1.4, 2.7, 14, 9, w1); m.box(0, 1.2, -0.4, 2.7, 0.9, 3.6, y1, { bot: true }); m.ball(0, 2.3, 1.9, 1.36, 1.12, 1.62, 16, 10, 0x24435e); m.beam(0, 2.6, -1.6, 0, 3.1, -7.4, 0.62, 0.2, 9, w1, y1);
       m.box(0, 3, -7.3, 0.16, 1.9, 1.1, y1, { bot: true }); m.box(0, 3.1, -6.3, 2.6, 0.1, 0.6, w1, { bot: true }); m.beam(0, 3.2, 0, 0, 4.1, 0, 0.34, 0.2, 7, dk); m.box(0, 3.2, -0.5, 1.4, 0.5, 2, dk);
-      for (const e of [-1, 1]) { m.beam(e * 2, -0.12, -2.6, e * 2, -0.12, 2.8, 0.1, 0.1, 6, dk); m.beam(e * 2, -0.12, 2.8, e * 2, 0.35, 3.5, 0.1, 0.08, 6, dk); for (const z of [-1.4, 1.5]) m.beam(e * 2, -0.12, z, e * 0.9, 1.3, z, 0.08, 0.08, 5, dk); m.box(e * 1.36, 1.35, 0.1, 0.06, 1.7, 1.7, 0x101820); m.emi = true; m.box(e * 1.42, 1.6, -1.6, 0.05, 0.5, 1.1, 0xff5a1f); m.emi = false; }
+      for (const e of [-1, 1]) { m.beam(e * 2, -0.12, -2.6, e * 2, -0.12, 2.8, 0.1, 0.1, 6, dk); m.beam(e * 2, -0.12, 2.8, e * 2, 0.35, 3.5, 0.1, 0.08, 6, dk); for (const z of [-1.4, 1.5]) m.beam(e * 2, -0.12, z, e * 0.9, 1.3, z, 0.08, 0.08, 5, dk); m.box(e * 1.46, 1.35, -0.1, 0.08, 1.75, 1.6, 0x101820); m.emi = true; m.box(e * 1.42, 1.6, -1.6, 0.05, 0.5, 1.1, 0xff5a1f); m.emi = false; }
       rot.emi = true; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); rot.beam(0, 0, 0, c * 6.6, 0.12, s * 6.6, 0.16, 0.1, 4, dk, 0x4a5a6a); rot.beam(c * 5.9, 0.12, s * 5.9, c * 6.7, 0.13, s * 6.7, 0.13, 0.12, 4, 0xffd23b); }
       const G = new THREE.Group(), gb = m.build(), gr = rot.build(), body = new THREE.Mesh(gb, mSolid), rotor = new THREE.Mesh(gr, mSolid), tail = new THREE.Mesh(gr, mSolid); trash.push(gb, gr);
       const disc = new THREE.MeshBasicMaterial({ color: 0xdfeaf2, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }), dg = new THREE.CircleGeometry(6.6, 30); dg.rotateX(-Math.PI / 2); trash.push(disc, dg); const blur = new THREE.Mesh(dg, disc);
