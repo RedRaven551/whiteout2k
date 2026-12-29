@@ -2643,9 +2643,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (hit(A)) push('ok', 'pad');
     if (hit(B)) push('back', 'pad');
     if (hit(X) || hit(Y)) push('any', 'pad');      // only the title screen uses it
-    // Both triggers together are the secret way to the cheat codes. One alone works like its bumper.
-    if ((hit(LT) || hit(RT)) && down(LT) && down(RT)) push('both', 'pad');
-    else { if (hit(LT)) push('lt', 'pad'); if (hit(RT)) push('rt', 'pad'); }
+    // Both triggers together are the secret way to the cheat codes; a light pull is enough. One alone works like its bumper.
+    const pull = i => now[i] > 0.25 && !latch[i], pulled = i => pull(i) && prev[i] <= 0.25;
+    if ((pulled(LT) || pulled(RT)) && pull(LT) && pull(RT)) push('both', 'pad');
+    else { if (pulled(LT)) push('lt', 'pad'); if (pulled(RT)) push('rt', 'pad'); }
     if (hit(LB)) push('lb', 'pad');
     if (hit(RB)) push('rb', 'pad');
     if (hit(START)) push('start', 'pad');
@@ -9298,12 +9299,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     setTimeout(() => { if (screen !== 'title') guard(); }, 60);
   });
 
+  const sideAt = { l: -1e9, r: -1e9 };       // when the left and right shoulder of the controller were last pressed
   function onMenu(a) {
     unlock();
     const waking = performance.now() < wakeUntil; wakeUntil = 0;
     if (waking && (a === 'ok' || a === 'start')) { if (!cur) focus(focusables()[0]); else sfx('move'); return; }   // nothing was highlighted yet: show it first
     if (performance.now() < lockUntil && (a === 'ok' || a === 'start' || a === 'back')) return;
-    if (a === 'both') { if (screen === 'title' || screen === 'main') act('cheat'); return; }
+    if (a === 'both') { if (['title', 'main', 'rider', 'board', 'slope'].includes(screen)) act('cheat'); return; }
+    // On the first two screens one side shortly after the other counts as well, bumpers included.
+    if (Input.last === 'pad' && (screen === 'title' || screen === 'main') && /^[lr][bt]$/.test(a)) {
+      const t = performance.now(), other = a[0] === 'l' ? 'r' : 'l'; sideAt[a[0]] = t;
+      if (t - sideAt[other] < 700) { sideAt.l = sideAt.r = -1e9; act('cheat'); return; }
+    }
     if (a === 'lt' || a === 'rt') { if (screen === 'title') return; a = a === 'lt' ? 'lb' : 'rb'; }     // on the title a trigger waits for the other one
     if (screen === 'title') { if (a === 'ok' || a === 'start' || a === 'any' || a === 'lb' || a === 'rb') act('begin'); return; }
     if (screen === 'load' || screen === 'hud') return;
