@@ -5340,11 +5340,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const SPEED_PT = 0.022, AGIL_PT = 0.08, JUMP_PT = 0.09;   // gain per stat point around 3
   const YAW_SLOW = 1.9, YAW_FAST = 1.1;
   const SCRUB = 0.045;          // speed lost to carving, less with agility
-  const HEADING_MAX = 85 * DEG;
+  const HEADING_MAX = 85 * DEG, HEADING_UP = 172 * DEG;   // the second one while there is speed left to carry you back up the hill
+  const CLIMB_MAX = 5, CLIMB_SPEED = 2.1;                 // metres of stepping back uphill with the brake held, and how fast
   const CHARGE_TIME = 0.7, JUMP_MIN = 4.4, JUMP_MAX = 8.8, COYOTE = 0.12, BUFFER = 0.14;
   const SPIN_RATE = 400 * DEG, FLIP_RATE = 380 * DEG;
   const SPIN_WIND = 0.6;        // past the first full turn a held spin winds up this much faster, so a 720 fits a normal kicker
-  const FLIP_RUSH = 1.35;       // how much faster a flip may turn when the ground is close
+  const FLIP_RUSH = 1.35, BACK_RUSH = 1.9;   // how much faster a flip may turn when the ground is close; a back flip is always asked for, so it may hurry more
   const CRASH_TIME = 1.4, BURY_TIME = 2, INVULN = 1.5;
   const BODY_R = 0.35;
   const BOOST_TIME = 2.5, BOOST_ACCEL = 7.5;
@@ -5377,6 +5378,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.diff = o.diff || o.world.diff;
       this.isAI = !!o.isAI;
       this.stats = statTotal(o.char, o.board);
+      this.boostTime = BOOST_TIME * (o.char.boost || 1);   // seconds a full meter lasts
       this.seed = (o.seed === undefined ? Math.random() * 4294967296 : o.seed) >>> 0 || 1;
       this.speedScale = 1;        // aiInput sets this for CPU riders
       this.pos = { x: 0, y: 0, z: 0 };
@@ -5403,10 +5405,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.state = 'ground'; this.stateT = 0; this.airT = 0;
       this.spin = 0; this.spinBase = 0; this.spinRate = 0; this.flip = 0; this.flipRate = 0;
       this.switchStance = false;
-      this.lean = 0; this.crouch = 0.15; this.crouchV = 0; this.tuck = 0; this.brake = 0; this.edge = 0; this.powder = 0;
+      this.upTurn = 0; this.lean = 0; this.crouch = 0.15; this.crouchV = 0; this.tuck = 0; this.brake = 0; this.edge = 0; this.powder = 0;
       this.grab = null; this.grabT = 0; this.grabName = ''; this.grabBest = 0; this.grabNow = '';
       this.charge = 0; this.jumpWas = false; this.bufferT = 0; this.bufferCharge = 0; this.popped = false;
-      this.launchKicker = false; this.lift = 0; this.pitchArmed = false; this.steerArmed = false; this.landT = 0; this.landCheck = 0;
+      this.launchKicker = false; this.lift = 0; this.pitchArmed = false; this.flipHop = false; this.backT = 0; this.climb = CLIMB_MAX; this.climbing = false; this.steerArmed = false; this.landT = 0; this.landCheck = 0;
       this.boostMeter = 0.3; this.boosting = false; this.carveE = 0; this.snapT = 0;
       this.score = 0; this.combo = 0; this.comboT = 0; this.trickSeen = {};
       this.crashSeed = 0; this.crashT = CRASH_TIME; this.safeD = 0; this.buried = false; this.crashes = 0;
@@ -5456,7 +5458,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (this.state === 'crash') this.stepCrash(dt);
       else if (this.state === 'air') this.stepAir(dt, steer, pitch, grab, release);
       else if (this.state === 'grind') this.stepGrind(dt, steer, boost, release);
-      else this.stepGround(dt, steer, boost, release);
+      else this.stepGround(dt, steer, boost, release, brake);
 
       const v = this.vel, p = this.pos;
       if (!(p.x + p.y + p.z + v.x + v.y + v.z + this.th + this.spin + this.flip < 1e9)) this.recover(z0);
@@ -5513,7 +5515,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
 
     // ---- On the snow --------------------------------------------------------------------------------------------
-    stepGround(dt, steer, boost, release) {
+    stepGround(dt, steer, boost, release, inpBrake) {
       const w = this.world, p = this.pos, v = this.vel, st = this.stats, assist = this.diff.assist;
       const n = _n; w.normal(p.x, p.z, n);
       if (!(n.y > 0.45)) { const s = 0.89 / Math.max(1e-6, Math.sqrt(n.x * n.x + n.z * n.z)); n.x = n.x * s || 0; n.z = n.z * s || 0; n.y = 0.456; }
@@ -5542,10 +5544,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // Heading stays within reach of downhill: turning further fades out near the limit
       const off = wrap(this.th - Math.atan(w.curve(p.z)));
       // (closer in when crawling or climbing out of the course, so a held stick cannot park you on a bank)
-      const climb = off * d > 0 ? smooth(0, 4, Math.abs(d) - hw) : 0;
-      const limit = HEADING_MAX * (0.5 + 0.5 * smooth(3, 11, speed)) * (1 - 0.35 * climb);
+      const climb = off * d > 0 ? this.isAI || speed < 5 ? smooth(0, 4, Math.abs(d) - hw) : smooth(5, 12, Math.abs(d) - hw) : 0;
+      // With speed in hand a held turn carries on round and up the hill, until gravity has used that speed up and the nose falls away again
+      const upAim = !this.isAI && Math.abs(steer) > 0.35 && off * steer < 0 ? 1 : 0;
+      this.upTurn += ((upAim || Math.abs(off) > HEADING_MAX ? 1 : 0) - this.upTurn) * damp(6, dt);
+      const reach = HEADING_MAX * (0.5 + 0.5 * smooth(3, 11, speed)) + (HEADING_UP - HEADING_MAX) * smooth(2.2, 7, speed) * this.upTurn * (1 - climb);
+      const limit = reach * (1 - 0.35 * climb);
       if (off * turn > 0) turn *= 1 - smooth(limit - 0.45, limit, Math.abs(off));
-      if (Math.abs(off) > limit) turn -= Math.sign(off) * Math.min(0.5, Math.abs(off) - limit) * 8;
+      if (Math.abs(off) > limit) turn -= Math.sign(off) * Math.min(0.5, Math.abs(off) - limit) * (this.upTurn > 0.3 ? 5 : 8);
+      const uphill = Math.abs(off) > 1.75;               // nose above the horizon
       this.th = wrap(this.th + turn * dt);
 
       // -- Board axes in the slope: f forward, l left
@@ -5562,18 +5569,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
       // -- Edge grip: sideways slip dies away and mostly becomes forward speed, unless braking
       const before = Math.sqrt(vf * vf + vl * vl);
-      vl *= Math.exp(-(6.5 + st.agility * 0.5 - brake * 3.2) * dt);
+      vl *= Math.exp(-(6.5 + st.agility * 0.5 - brake * 3.2) * (w.map.ice ? 0.5 : 1) * dt);      // ice lets go sooner
       const lost = before - Math.sqrt(vf * vf + vl * vl);
       if (vf > 0) vf += lost * (0.9 + 0.01 * st.agility) * (1 - brake * 0.85);
 
       // -- Drag, set by the terminal speed on a reference slope
       const offp = smooth(0, 3, Math.abs(d) - hw) * (w.map.kind === 'canyon' ? 0.2 : w.map.kind === 'city' ? 0.3 : 1);
       this.powder += (offp - this.powder) * damp(8, dt);
-      let top = CRUISE * (1 + SPEED_PT * (st.speed - 3)) * this.speedScale * (1 + TUCK_SPEED * this.tuck);
+      let top = CRUISE * (w.map.fast || 1) * (1 + SPEED_PT * (st.speed - 3)) * this.speedScale * (1 + TUCK_SPEED * this.tuck);
       const canBoost = boost && !this.finished && this.boostMeter > (this.boosting ? 0 : 0.04);
       if (canBoost && !this.boosting) this.emit('boost', {});
       this.boosting = canBoost;
-      if (canBoost) { this.boostMeter = Math.max(0, this.boostMeter - dt / BOOST_TIME); vf += BOOST_ACCEL * dt; top *= 1.06; }
+      if (canBoost) { this.boostMeter = Math.max(0, this.boostMeter - dt / this.boostTime); vf += BOOST_ACCEL * dt; top *= 1.06; }
       const ref = G * REF_SLOPE / Math.sqrt(1 + REF_SLOPE * REF_SLOPE) - FRICTION;
       let decel = ref * (speed / top) * (speed / top);
       decel += speed * 0.1 * this.powder;
@@ -5595,17 +5602,25 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // -- Nobody gets stuck: skate along when nearly stopped
       if (this.finished) { if (speed < 1.2) vf = vl = 0; }                 // parked in the run-out
       let push = 0;
-      if (!this.finished && speed < 7) push = (speed < 3 ? 7 : 7 * (1 - (speed - 3) / 4) * (1 - brake)) * dt;
-      if (!this.finished && Math.abs(d) > hw + 4 && speed < 12) push = Math.max(push, 35 * (1 - speed / 12) * dt);   // high on a bank a held stick must not park you
+      if (this.stepUp(dt, inpBrake, speed)) push = 0;    // backing up the hill
+      else if (uphill && speed > 2.2) push = 0;          // coasting uphill: let gravity do the stopping
+      else if (!this.finished && speed < 7) push = (speed < 3 ? 7 : 7 * (1 - (speed - 3) / 4) * (1 - brake)) * dt;
+      if (!this.finished && !this.climbing && Math.abs(d) > hw + 4 && speed < 12) push = Math.max(push, 35 * (1 - speed / 12) * dt);   // high on a bank a held stick must not park you
       v.x = fx * vf + lx * vl; v.y = fy * vf + ly * vl; v.z = fz * vf + lz * vl;
       if (push > 0) {                                    // towards the finish, and back in from off the piste
         const cv = w.curve(p.z), ct = 1 / Math.sqrt(1 + cv * cv), back = Math.abs(d) > hw ? -Math.sign(d) * 0.8 : 0;
         v.x += (cv + back) * ct * push; v.z += (1 - cv * back) * ct * push;
       }
+      if (this.climbing) {                               // short steps back up the course, board across the slope
+        const cv = w.curve(p.z), ct = 1 / Math.sqrt(1 + cv * cv), go = CLIMB_SPEED * (0.75 + 0.25 * Math.sin(this.stateT * 9)), side = -steer * 1.2;
+        this.climbV += (go - this.climbV) * damp(5, dt);
+        v.x = -cv * ct * this.climbV + ct * side; v.z = -ct * this.climbV - cv * ct * side;
+        const h1 = w.H(p.x + v.x * 0.05, p.z + v.z * 0.05); v.y = (h1 - w.H(p.x, p.z)) / 0.05;
+      }
       speed = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 
       // -- Board on the snow: settle leftover spin, and swing the tail out when braking
-      const skid = -steer * brake * 0.7 + (this.finished && speed > 1.5 ? 0.9 : 0);
+      const skid = (this.climbing ? 1.25 : -steer * brake * 0.7) + (this.finished && speed > 1.5 ? 0.9 : 0);
       this.spin += (this.spinBase + skid - this.spin) * damp(9, dt);
       this.flip += (0 - this.flip) * damp(12, dt);
       this.airT = 0;
@@ -5650,6 +5665,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       } else v.y = 0;
 
       if (!this.finished) this.railFromGround();
+    }
+
+    // Holding the brake once stopped steps the rider back up the hill, a few metres at a time. Riding on down earns them back.
+    stepUp(dt, brake, speed) {
+      const can = !this.isAI && !this.finished && brake > 0.6 && this.climb > 0 && this.pos.z > 16;
+      if (can && speed < 3.4) { if (!this.climbing) this.climbV = -Math.max(0, this.vel.z); this.climbing = true; this.climb -= CLIMB_SPEED * dt; return true; }
+      this.climbing = false;
+      this.climb = Math.min(CLIMB_MAX, this.climb + Math.max(0, speed - 2) * 0.4 * dt);
+      return false;
     }
 
     // The sides of the course: slide along them, never stop dead
@@ -5725,7 +5749,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.setState('air');
       this.airT = 0; this.landCheck = 0;
       if (rolled) this.popped = false;
-      this.pitchArmed = false; this.steerArmed = false;
+      this.pitchArmed = false; this.steerArmed = false; this.flipHop = false; this.backT = 0;
       this.spin = this.spinBase + wrap(this.spin - this.spinBase);
       this.spinRate = 0; this.flip = 0; this.flipRate = 0;
       this.grab = null; this.grabT = 0; this.grabName = ''; this.grabBest = 0; this.boosting = false;
@@ -5797,12 +5821,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.spinRate += (spinWant + (spinHome - spinWant) * sMix - this.spinRate) * damp(hold > 0 && help < 0.5 ? 7 : 12, dt);
       this.spin += this.spinRate * dt;
 
-      // -- Flip. Only once the stick has been centred since take-off, so a held tuck never flips you.
-      const flipping = this.pitchArmed && Math.abs(pitch) > 0.3 && this.airFull > 0.7;
+      // -- Flip. A held tuck must be centred first, so it never flips you forwards by accident. Pulling back always counts,
+      // even when it was already held at the lip: only rolling off a bump with the brake on waits a moment to be sure.
+      if (pitch < -0.3) this.backT += dt; else this.backT = 0;
+      const back = pitch < -0.3 && (this.pitchArmed || this.popped || this.launchKicker || this.backT > 0.18), rush = back ? BACK_RUSH : FLIP_RUSH;
+      const flipping = back ? this.airFull > 0.55 || Math.abs(this.flip) > 0.3 : this.pitchArmed && pitch > 0.3 && this.airFull > 0.7;
+      // A jump that is a little too low for the flip that was asked for gets a small extra pop, once
+      if (back && !this.flipHop && this.popped && this.airT < 0.3 && Math.abs(this.flip) < 0.6) {
+        this.flipHop = true;
+        const short = 0.86 - this.landT;
+        if (short > 0) { v.y += Math.min(3, short * G * 0.6); this.landCheck = 0; }
+      }
       const turnTime = Math.max(0.12, this.landT - 0.08);
       let flipGoal = Math.round((this.flip + this.flipRate * 0.4) / TAU) * TAU;
-      if (Math.abs(flipGoal - this.flip) / turnTime > FLIP_RATE * FLIP_RUSH) flipGoal = Math.round(this.flip / TAU) * TAU;
-      const flipHome = clamp((flipGoal - this.flip) * (5 + 0.35 * st.balance + 1.5 * assist), -FLIP_RATE * 1.25, FLIP_RATE * 1.25);
+      if (Math.abs(flipGoal - this.flip) / turnTime > FLIP_RATE * (this.flipRate < 0 ? BACK_RUSH : FLIP_RUSH)) flipGoal = Math.round(this.flip / TAU) * TAU;
+      const flipHome = clamp((flipGoal - this.flip) * (5 + 0.35 * st.balance + 1.5 * assist), -FLIP_RATE * 1.6, FLIP_RATE * 1.25);
       let flipWant = 0, fMix = 1;
       if (flipping) {
         // Is there time for the next whole turn? If so hurry when it is tight; if not, the assist holds the rider upright
@@ -5810,8 +5843,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const turned = Math.abs(this.flip), left = TAU * (Math.floor(turned / TAU + 0.01) + 1) - turned;
         const need = left / (turnTime * FLIP_RATE);
         const start = 0.16 * (1 - Math.min(1, Math.abs(this.flipRate) / FLIP_RATE));          // time lost getting the turn going
-        const tooLate = smooth(FLIP_RUSH - 0.1, FLIP_RUSH + 0.05, left / (Math.max(0.05, turnTime - start) * FLIP_RATE));
-        flipWant = clamp(pitch * 1.25, -1, 1) * FLIP_RATE * clamp(need, 1, FLIP_RUSH);
+        const tooLate = smooth(rush - 0.1, rush + 0.05, left / (Math.max(0.05, turnTime - start) * FLIP_RATE));
+        flipWant = clamp(pitch * 1.25, -1, 1) * FLIP_RATE * clamp(need, 1, rush);
         fMix = Math.max(help, tooLate * clamp(1.6 * assist - 0.1, 0, 1));
       }
       this.flipRate += (flipWant + (flipHome - flipWant) * fMix - this.flipRate) * damp(flipping ? 6 : 10, dt);
@@ -5995,7 +6028,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const canBoost = boost && this.boostMeter > (this.boosting ? 0 : 0.04);
       if (canBoost && !this.boosting) this.emit('boost', {});
       this.boosting = canBoost;
-      if (canBoost) { this.boostMeter = Math.max(0, this.boostMeter - dt / BOOST_TIME); s += BOOST_ACCEL * dt; }
+      if (canBoost) { this.boostMeter = Math.max(0, this.boostMeter - dt / this.boostTime); s += BOOST_ACCEL * dt; }
       s = Math.max(s, 8);
       v.x = s * sx / len; v.y = s * sy / len; v.z = s / len;
       p.z += v.z * dt;
