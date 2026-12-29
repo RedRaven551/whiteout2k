@@ -8245,8 +8245,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const horiz = dir === 'left' || dir === 'right', sign = dir === 'right' || dir === 'down' ? 1 : -1;
     if (cur.dataset.opt) {
       if (horiz) { adjust(cur.dataset.opt, sign); return; }
-      if (screen === 'opts') { const all = focusables(); focus(all[(all.indexOf(cur) + sign + all.length) % all.length]); return; }
     }
+    if (screen === 'opts' && !horiz) { const all = focusables(); focus(all[(all.indexOf(cur) + sign + all.length) % all.length]); return; }
     const a = cur.getBoundingClientRect(), group = cur.closest('[data-group]');
     const mid = r => [(r.left + r.right) / 2, (r.top + r.bottom) / 2], [ax, ay] = mid(a);
     let best = null, bs = 1e9, far = null, fs = -1e9;
@@ -8258,7 +8258,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const off = horiz ? Math.abs(y - ay) : Math.min(Math.abs(x - ax), Math.abs(r.left - a.left));
       if (horiz && gap > 0 && !(group && group.contains(e))) { if (gap > a.height) continue; }
       const clear = horiz ? (sign > 0 ? r.left - ax : ax - r.right) : (sign > 0 ? r.top - ay : ay - r.bottom);
-      if (along > 4 && clear > -Math.min(horiz ? r.width : r.height, 30)) { const sc = along + gap * 3 + off * 0.3; if (sc < bs) { bs = sc; best = e; } }
+      if (along > 4 && clear > -Math.min(horiz ? r.width : r.height, 30)) { const sc = along + gap * 3 + off * 0.3 + (horiz && gap > 0 ? 1e4 : 0); if (sc < bs) { bs = sc; best = e; } }
       else if (along < -4) { const sc = -along - gap * 3 - off * 0.6; if (sc > fs && (!horiz || (group && group.contains(e) && gap === 0))) { fs = sc; far = e; } }
     }
     let to = best || far;                 // nothing further that way: wrap around
