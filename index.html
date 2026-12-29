@@ -636,16 +636,29 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       segs: [[120,.24,0,12,.6,.6,'v'],[170,.38,.5,11,.9,-.6,'c'],[150,.34,-.5,11,-.6,.9,'t'],[140,.5,0,12,.7,.7,'k'],[180,.36,.65,10,1,-.7,''],[180,.36,-.65,10,-.7,1,'c'],[160,.34,0,14,.7,.7,'Ka'],[200,.4,.3,12,.8,.8,'t'],[180,.42,-.5,11,-.5,1,'k'],[180,.38,.6,11,1,-.6,'c'],[140,.52,0,13,.8,.8,'p'],[200,.4,-.35,12,.6,.9,'kt'],[200,.38,.45,12,.9,.4,'r'],[170,.36,0,15,.8,.8,'K'],[130,.26,0,14,.6,.6,'v']] },
     { id: 'lodge', name: 'Cabin Fever', blurb: 'A long sunrise run past the old lodge. Nice big windows.', song: 'poppunk', kind: 'alpine', level: 3, lock: 'slopes', art: 'lodge',
       theme: { sky: [0x4a78c8, 0xf3a9a0, 0xffe3b8], fog: 0xf7dccb, fogFar: 540, sun: 0xffdcb0, sunDir: [0.5, 0.6, -0.3], ambient: 0xc4c8ec, ground: 0x9aa4cc, snow: 0xfffaf5, shade: 0xb9bfe4, rock: 0x74707c, accent: 0xe0402a },
-      segs: [[120,.2,0,14,.6,.6,'v'],[180,.3,.1,14,.7,.7,''],[120,.26,0,15,.6,.6,'v']] },
+      routes: [{ type: 'window', name: 'Through the Lodge', from: 4, to: 5 }, { type: 'hill', name: 'Over the Hill', from: 13, to: 14 }],
+      segs: [[130,.22,0,13,.8,.8,'v'],[190,.32,.35,11,.9,.9,'k'],[180,.33,-.4,11,.9,.9,'t'],[150,.3,0,13,.7,.7,'K'],[175,.34,.46,11,.9,.9,''],[175,.34,-.46,11,.9,.9,'c'],[170,.3,0,13,.7,.7,'r'],
+        [180,.36,-.5,10,1,1,'k'],[190,.34,.45,11,.9,.9,'t'],[150,.42,0,12,.7,.7,'p'],[170,.32,.3,12,.8,.8,'kr'],[180,.34,-.55,10,1,1,'c'],[160,.3,.2,13,.8,.8,'K'],[180,.36,-.46,11,.9,.9,''],[180,.36,.46,11,.9,.9,'t'],
+        [160,.32,0,13,.7,.7,'rk'],[170,.38,.5,10,1,1,''],[180,.34,-.45,11,.9,.9,'k'],[150,.44,0,12,.7,.7,'p'],[170,.32,.3,12,.8,.8,'c'],[180,.3,0,15,.6,.6,'Kv'],[130,.25,0,16,.6,.6,'v']] },
     { id: 'timber', name: 'Timber Line', blurb: 'Deep forest at dusk. Not every fallen tree is in the way.', song: 'poppunk', kind: 'alpine', level: 3, lock: 'slopes', art: 'timber',
       theme: { sky: [0x1f3a5f, 0x5b7fa6, 0xf2c79a], fog: 0xb9c7d6, fogFar: 480, sun: 0xffd9a0, sunDir: [-0.55, 0.5, 0.3], ambient: 0x9fb8d8, ground: 0x6f88a8, snow: 0xf3f7ff, shade: 0x93abd0, rock: 0x565f6b, accent: 0xffb21f },
-      segs: [[120,.2,0,14,.6,.6,'v'],[180,.3,.1,14,.7,.7,''],[120,.26,0,15,.6,.6,'v']] },
+      routes: [{ type: 'log', name: 'Fallen Giant', from: 3, to: 4 }, { type: 'hill', name: 'Lumberjack Leap', from: 12, to: 13 }],
+      segs: [[130,.24,0,12,.8,.8,'v'],[180,.34,-.4,10,1,1,'t'],[180,.34,.5,10,1,1,'k'],[180,.36,-.47,10,1,1,'t'],[180,.36,.47,10,1,1,'c'],[150,.32,0,12,.8,.8,'K'],[190,.38,.35,10,1,1,'t'],[170,.33,-.55,9.5,1,1,'r'],
+        [160,.46,0,11,.8,.8,'p'],[180,.34,.5,10,1,1,'tk'],[180,.35,-.35,10,1,1,'c'],[150,.32,0,13,.7,.7,'K'],[180,.37,.47,10,1,1,'t'],[185,.37,-.47,10,1,1,''],[160,.33,0,12,.8,.8,'r'],[180,.4,-.4,10,1,1,'t'],
+        [170,.34,.55,9.5,1,1,'k'],[150,.46,0,11,.8,.8,'p'],[180,.34,-.35,10,1,1,'tc'],[170,.32,.2,12,.8,.8,'K'],[170,.3,0,14,.6,.6,'r'],[130,.24,0,16,.6,.6,'v']] },
     { id: 'wires', name: 'High Voltage', blurb: 'Under the big power lines. Some of them come right down to the snow.', song: 'poppunk', kind: 'storm', level: 3, lock: 'slopes', art: 'wires',
       theme: { sky: [0x35305c, 0x7d6aa6, 0xf0b6c8], fog: 0xc4b4d2, fogFar: 460, sun: 0xffe2ea, sunDir: [0.45, 0.7, 0.25], ambient: 0xb0a8d8, ground: 0x7f78a8, snow: 0xf7f4ff, shade: 0xa39cd0, rock: 0x474258, accent: 0xffd21f },
-      segs: [[120,.2,0,14,.6,.6,'v'],[180,.3,.1,14,.7,.7,''],[120,.26,0,15,.6,.6,'v']] },
+      routes: [{ type: 'cable', name: 'Live Wire', from: 4, to: 5 }, { type: 'cable', name: 'Broken Line', from: 13, to: 14 }],
+      segs: [[130,.26,0,13,.8,.8,'v'],[180,.36,.4,11,.9,.9,'k'],[170,.36,-.5,10,1,1,'c'],[160,.33,0,13,.7,.7,'K'],[200,.39,-.46,11,1,1,''],[200,.39,.46,11,1,1,'t'],[160,.33,0,13,.7,.7,'rr'],[180,.4,.5,10,1,1,'c'],
+        [180,.36,-.35,11,.9,.9,'k'],[150,.48,0,12,.8,.8,'p'],[170,.34,.45,10,1,1,'r'],[180,.37,-.55,10,1,1,'t'],[150,.33,0,13,.7,.7,'K'],[195,.39,.47,11,1,1,''],[195,.39,-.47,11,1,1,'c'],[160,.34,0,12,.8,.8,'rk'],
+        [180,.42,.5,10,1,1,'t'],[180,.36,-.4,11,.9,.9,'k'],[150,.5,0,12,.8,.8,'p'],[170,.34,.3,12,.8,.8,'rr'],[170,.31,0,14,.7,.7,'K'],[130,.24,0,16,.6,.6,'v']] },
     { id: 'heli', name: 'Whiteout Drop', blurb: 'Out of the helicopter, into the ice caves. The avalanche never stops.', song: 'poppunk', kind: 'storm', level: 4, lock: 'slopes', art: 'heli',
       theme: { sky: [0x0e3a5c, 0x3f86ab, 0xc9eef7], fog: 0xb4d9e6, fogFar: 420, sun: 0xe8fbff, sunDir: [-0.35, 0.8, 0.25], ambient: 0x9ed0e6, ground: 0x5f9ab8, snow: 0xeafaff, shade: 0x7db9d6, rock: 0x35566c, accent: 0xffb81c },
-      segs: [[120,.2,0,14,.6,.6,'v'],[180,.3,.1,14,.7,.7,''],[120,.26,0,15,.6,.6,'v']] }
+      caves: [[3, 3], [7, 7], [11, 11], [16, 16]], heli: true, ice: true, fast: 1.08,
+      routes: [{ type: 'cable', name: 'Rescue Line', from: 5, to: 6 }, { type: 'hill', name: 'Leap of Faith', from: 13, to: 14 }],
+      segs: [[150,.44,0,17,.7,.7,'a'],[180,.42,.35,13,.9,.9,'k'],[190,.38,-.4,11,1,1,''],[200,.37,.2,11,1,1,'r'],[160,.4,0,13,.8,.8,'K'],[190,.41,.46,11,1,1,''],[190,.41,-.46,11,1,1,'c'],[220,.38,.25,11,1,1,'rr'],
+        [170,.44,-.4,11,1,1,'k'],[180,.42,.5,10,1,1,'t'],[150,.5,0,13,.8,.8,'p'],[240,.37,-.25,11.5,1,1,'r'],[160,.42,.3,12,.9,.9,'K'],[190,.41,-.47,11,1,1,''],[190,.41,.47,11,1,1,'c'],[180,.44,-.35,11,1,1,'k'],
+        [260,.38,.2,12,1,1,'rr'],[150,.5,0,13,.8,.8,'p'],[180,.38,-.4,12,.9,.9,'k'],[170,.36,0,14,.7,.7,'K'],[150,.28,0,16,.6,.6,'v']] }
   ];
 
   // Every song the player can pick; `lock` as above. Titles come from AudioSys.songTitle(id).
@@ -2890,7 +2903,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       while (si < segs.length - 1 && z >= starts[si + 1]) si++;
       const s = segs[si];
       slope[i] = s[1]; curve[i] = s[2]; w[i] = s[3]; sL[i] = s[4]; sR[i] = s[5];
-      if (z < 24) { slope[i] = 0.06; curve[i] = 0; }                     // start pad, then drop in
+      if (z < 24) { if (!map.heli) slope[i] = 0.06; curve[i] = 0; }      // start pad, then drop in
       if (z > length) {                                                   // run-out bowl
         const t = z - length;
         slope[i] = t < 200 ? lerp(last[1], 0.03, smooth(0, 130, t)) : lerp(0.03, -0.12, smooth(200, 300, t));
@@ -3101,6 +3114,106 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const d = (x, z) => (x - herm(z, 2)) * at(z, 4);
     const toX = (z, dd) => herm(z, 2) + dd / at(z, 4);
 
+    // --- shortcuts and caves (new slopes only)
+    const caves = (map.caves || []).map(([a, b]) => ({ z0: starts[a] + 14, z1: starts[b] + map.segs[b][0] - 14 }));
+    const caveK = z => { let k = 0; for (const c of caves) k = Math.max(k, smooth(c.z0 - 2, c.z0 + 16, z) * (1 - smooth(c.z1 - 16, c.z1 + 2, z))); return k; };
+    const caveAt = z => { for (const c of caves) if (z >= c.z0 && z <= c.z1) return c; return null; };
+    const routes = (map.routes || []).map((q, i) => layRoute(q, i));
+    const rN = routes.length;
+
+    // A shortcut leaves the course where a bend starts, cuts straight across it and joins again at the end.
+    // It is a gully carved into the hills beside the piste, with its own centre line and floor.
+    function layRoute(q, id) {
+      const z0 = starts[q.from] - 25, z1 = starts[q.to] + map.segs[q.to][0] + 10, L = z1 - z0;
+      let bulge = 0;
+      const xa = cx(z0), xb = cx(z1);
+      for (let z = z0; z < z1; z += 4) bulge += cx(z) - lerp(xa, xb, (z - z0) / L);
+      const side = bulge > 0 ? -1 : 1, dA = side * (w(z0) - 4), dB = side * (w(z1) - 4.5);
+      const x0 = toX(z0, dA), x1 = toX(z1, dB), m0 = curve(z0) * L, m1 = curve(z1) * L;
+      const r = { id: map.id + id, type: q.type, name: q.name, z0, z1, side, half: 6.5, found: false, kickers: [], rails: [], glass: [], house: null };
+      r.cx = z => {
+        if (z > z1) return toX(z, dB * (1 - smooth(z1, z1 + 80, z)));
+        const t = z < z0 ? 0 : (z - z0) / L, t2 = t * t, t3 = t2 * t;
+        return x0 * (2 * t3 - 3 * t2 + 1) + m0 * (t3 - 2 * t2 + t) + x1 * (3 * t2 - 2 * t3) + m1 * (t3 - t2);
+      };
+      r.curve = z => {
+        if (z > z1) return (r.cx(z + 0.5) - r.cx(z - 0.5));
+        const t = z < z0 ? 0 : (z - z0) / L, t2 = t * t;
+        return (x0 * (6 * t2 - 6 * t) + m0 * (3 * t2 - 4 * t + 1) + x1 * (6 * t - 6 * t2) + m1 * (3 * t2 - 2 * t)) / L;
+      };
+      r.cosT = z => { const c = r.curve(z); return 1 / Math.sqrt(1 + c * c); };
+      r.gap = z => side * d(r.cx(z), z) - r.half - w(z);             // clear ground between the two
+      let zg = z0 + 30, want = q.type === 'window' ? 9 : 6;
+      while (zg < z1 - 200 && r.gap(zg) < want) zg++;
+      let zx = z1; while (zx > zg && r.gap(zx) < 4) zx--;
+      r.gate = zg; r.out = zx;
+      // floor compared with the course beside it
+      const n = Math.ceil(L) + 2, e = new Float64Array(n), S = z => (baseY(z + 0.5) - baseY(z - 0.5));
+      const HL = 26;
+      for (let i = 0; i < n; i++) {
+        const z = z0 + i, a = z - zg;
+        if (q.type === 'window') {                                    // nearly level through the house, then a drop out of the back
+          e[i] = a < -5 ? 0 : a < HL + 1 ? e[i - 1] + (-0.07 - S(z)) * smooth(-5, 0, a) : 0;
+          if (a >= HL + 1) { const E = e[Math.round(zg + HL + 1 - z0) - 1]; e[i] = a === HL + 1 ? E : lerp(E, -2.5, smooth(HL, HL + 30, a)) * (1 - smooth(HL + 36, HL + 100, a)); }
+        } else if (q.type === 'hill') e[i] = a <= 0 ? 0 : -5.5 * smooth(0, 9, a) * (1 - smooth(40, 150, a));
+        else if (q.type === 'log') e[i] = a <= 1 ? 0 : -6 * smooth(1, 8, a) * (1 - smooth(44, 150, a));
+        else e[i] = a <= 1 ? 0 : -9 * smooth(1, 26, a) * (1 - smooth(64, 140, a));
+      }
+      r.e = z => { let u = z - z0; if (u <= 0 || u >= n - 1) return 0; const i = u | 0; return e[i] + (e[i + 1] - e[i]) * (u - i); };
+      r.floor = z => baseY(z) + r.e(z);
+      const spot = z => ({ x: r.cx(z), z, th: Math.atan(r.curve(z)) });
+      if (q.type === 'window') {
+        r.house = { z0: zg, z1: zg + HL, half: 5.4, h: 7.2 };
+        for (const z of [zg, zg + HL]) r.glass.push(Object.assign(spot(z), { y: r.floor(z), w: 9.4, h: 5.6, broken: false }));
+      } else if (q.type === 'hill') r.kickers.push({ z: zg, d: 0, hw: r.half + 1.5, len: 22, h: 4.4, big: true, rail: false, snow: true, w: 2 * r.half + 3 });
+      else {
+        const log = q.type === 'log', len = log ? 40 : 116, a = zg - 1, b = zg + len, ya = r.floor(a) + (log ? 0.45 : 0.3), yb = r.floor(b) + (log ? 0.5 : 0.35);
+        r.rails.push({ z0: a, z1: b, d: 0, h: 0.4, kind: q.type, wide: 2.8, route: r, px: r.cx, py: z => { const t = (z - a) / (b - a); return lerp(ya, yb, t) - (log ? 0 : 5 * t * (1 - t)); } });
+      }
+      const inHouse = z => (r.house ? smooth(zg - 20, zg - 5, z) * (1 - smooth(zg + HL, zg + HL + 8, z)) : q.type === 'hill' ? 0 : 0.8 * smooth(zg - 30, zg - 8, z) * (1 - smooth(zg, zg + 20, z)));
+      r.w = z => lerp(r.half, r.house ? 4.3 : 3.2, inHouse(z));
+      r.lim = z => lerp(5, r.house ? 0.1 : 1.3, inHouse(z));
+      // the course gives up its bank on this side, so the only way in is at the start
+      for (let z = Math.ceil(zg - 34); z < zx; z++) {
+        const o = (z - Z0) * ST, k = o + (side > 0 ? 8 : 9);
+        T[k] = Math.min(T[k], lerp(K.lim, Math.max(2.5, r.gap(z) - 2.5), smooth(zg - 34, zg - 6, z)));
+        T[o + 10] = Math.min(T[o + 8], T[o + 9]);
+      }
+      return r;
+    }
+    for (const c of caves) for (let z = Math.ceil(c.z0 - 16); z < c.z1 + 16; z++) { // narrow in the caves
+      const o = (z - Z0) * ST, k = smooth(c.z0 - 16, c.z0 - 3, z) * (1 - smooth(c.z1 + 3, c.z1 + 16, z));
+      T[o + 8] = lerp(T[o + 8], Math.min(T[o + 8], 3.2), k); T[o + 9] = lerp(T[o + 9], Math.min(T[o + 9], 3.2), k); T[o + 10] = Math.min(T[o + 8], T[o + 9]);
+    }
+    // Is this spot inside a shortcut (or within pad of it)?
+    const inRoute = (x, z, pad) => {
+      for (let i = 0; i < rN; i++) {
+        const r = routes[i]; if (z < r.z0 || z > r.z1) continue;
+        const h = r.house && z > r.house.z0 - 7 && z < r.house.z1 + 7 ? 5 : 0;
+        if (Math.abs(x - r.cx(z)) * r.cosT(z) < r.half + h + pad) return true;
+      }
+      return false;
+    };
+    // Height of a cave's roof above its floor, dd from the middle
+    const CAVE_H = 13, caveR = z => w(z) + 5.6;
+    const caveArch = (z, dd) => CAVE_H * Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(dd) / caveR(z)), 2.8)));
+    // The highest a head or camera may go. Eases in ahead of an entrance.
+    function roof(x, z) {
+      let y = Infinity;
+      for (let i = 0; i < caves.length; i++) {
+        const c = caves[i]; if (z < c.z0 - 14 || z > c.z1 + 8) continue;
+        const out = z < c.z0 ? c.z0 - z : z > c.z1 ? (z - c.z1) * 2 : 0;
+        y = Math.min(y, baseY(z) + Math.max(4, caveArch(z, d(x, z)) - 0.7) + out * 1.4);
+      }
+      for (let i = 0; i < rN; i++) {
+        const r = routes[i], h = r.house; if (!h || z < h.z0 - 12 || z > h.z1 + 5 || Math.abs(x - r.cx(z)) > 9) continue;
+        const out = z < h.z0 ? h.z0 - z : z > h.z1 ? (z - h.z1) * 3 : 0;
+        y = Math.min(y, r.floor(z) + 5.4 + out * 1.4);
+      }
+      return y;
+    }
+    const routeBank = g => (g < 10 ? 0.045 * g * g : 4.5 + 0.9 * (g - 10));
+
     // --- terrain height
     function H0(x, z) {
       let u = z - Z0; u = u < 0 ? 0 : u > iMax ? iMax : u;
@@ -3113,6 +3226,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const g = (dd < 0 ? -dd : dd) - (T[o + 5] + (T[q + 5] - T[o + 5]) * f);
       y += 0.07 * Math.sin(x * 0.23 + p0) * Math.sin(z * 0.19 + p1);
       if (g <= 0) return y;
+      const bed = y;
       if (isCity) { // kerb and pavement
         const t = g < 0.5 ? g * 2 : 1;
         return y + 0.18 * t;
@@ -3128,15 +3242,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         let t = (g - 6) / 60; if (t > 1) t = 1;
         y += t * noiseAmp * (Math.sin(x * 0.045 + p2 + 0.02 * z) * Math.sin(z * 0.052 + p3) + 0.45 * Math.sin(x * 0.11 + p4) * Math.sin(z * 0.13 + p5));
       }
+      for (let j = 0; j < rN; j++) { // carve the shortcuts
+        const r = routes[j]; if (z <= r.z0 || z >= r.z1) continue;
+        const rx = Math.abs(x - r.cx(z)); if (rx > 90) continue;
+        const rg = rx * r.cosT(z) - r.half, fl = bed + r.e(z), up = y - fl, most = rg > 0 ? routeBank(rg) : 0;
+        if (up <= most && up >= -most) continue;
+        const k = smooth(0, 6, g) * smooth(r.z0, r.z0 + 22, z) * (1 - smooth(r.z1 - 22, r.z1, z));
+        y += (fl + (up > 0 ? most : -most) - y) * k;
+      }
       return y;
     }
 
     // --- kickers: oriented along the course direction at the lip
-    const kN = kickers.length;
+    for (const r of routes) for (const k of r.kickers) { k.x = r.cx(k.z); k.cos = r.cosT(k.z); k.sin = r.curve(k.z) * k.cos; }
+    const allK = kickers.concat(...routes.map(r => r.kickers)), allRails = rails.concat(...routes.map(r => r.rails));
+    const kN = allK.length;
     const kAt = new Int16Array(tn * 2).fill(-1); // up to two kickers touching each metre
-    kickers.forEach((k, i) => {
-      const cs = cosT(k.z), sn = curve(k.z) * cs;
-      k.x = toX(k.z, k.d); k.sin = sn; k.cos = cs; k.th = Math.atan2(sn, cs);
+    allK.forEach((k, i) => {
+      if (k.x === undefined) { k.cos = cosT(k.z); k.sin = curve(k.z) * k.cos; k.x = toX(k.z, k.d); }
+      const cs = k.cos, sn = k.sin;
+      k.th = Math.atan2(sn, cs);
       const e = k.hw * Math.abs(sn) + 1;
       for (let z = Math.floor(k.z - k.len * cs - e); z <= k.z + e; z++) {
         const o = Math.round(z - Z0) * 2;
@@ -3144,7 +3269,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     });
     const KF = new Float64Array(kN * 8);
-    kickers.forEach((k, i) => KF.set([k.x, k.z, k.sin, k.cos, k.hw, k.len, k.h, k.rail ? 1 : 0], i * 8));
+    allK.forEach((k, i) => KF.set([k.x, k.z, k.sin, k.cos, k.hw, k.len, k.h, k.rail ? 1 : 0], i * 8));
     function kickH(i, x, z) {
       const o = i * 8, dx = x - KF[o], dz = z - KF[o + 1], sn = KF[o + 2], cs = KF[o + 3], len = KF[o + 5];
       const al = dx * sn + dz * cs;
@@ -3180,8 +3305,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       return out;
     }
 
-    const railX = (r, z) => toX(z, r.d);
-    const railY = (r, z) => H0(toX(z, r.d), z) + r.h;
+    const railX = (r, z) => (r.px ? r.px(z) : toX(z, r.d));
+    const railY = (r, z) => (r.py ? r.py(z) : H0(toX(z, r.d), z) + r.h);
 
     // --- a wandering lane that is always free of obstacles
     const lp = rng() * 6.283, lq = rng() * 6.283, LANE = 3.7;
@@ -3205,7 +3330,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (z < 60 || z > length - 40) return false;
       const wd = w(z), x = toX(z, dd);
       if (Math.abs(dd) - wd < 1.5 && Math.abs(dd - lane(z)) < LANE + r + 0.3) return false;
-      if (inFeature(x, z, r)) return false;
+      if (inFeature(x, z, r) || rN && inRoute(x, z, r + 1.5)) return false;
       for (let i = obstacles.length - 1; i >= 0 && i > obstacles.length - 60; i--) {
         const o = obstacles[i], ex = o.x - x, ez = o.z - z, m = o.r + r + gap;
         if (ex * ex + ez * ez < m * m) return false;
@@ -3245,8 +3370,48 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     } else if (!isCanyon) {
       for (let z = 62; z < length - 42; z += (9 + rng() * 9) / (0.7 + 0.3 * diff.obstacles)) {
         const sd = rng() < 0.5 ? -1 : 1, lm = lim(z, sd);
+        if (lm < 5) continue;                                        // caves and the ridge beside a shortcut
         const a = lerp(3.5, lm - 0.5, Math.sqrt(rng()));
         putKind(rng() < 0.9 ? 'tree' : 'rock', z, sd * (w(z) + a), 3);
+      }
+    }
+    // rocks waiting for anyone who misses the jump, the log or the cable
+    for (const r of routes) if (r.type !== 'window') {
+      const rows = r.type === 'hill' ? [6, 9.5] : r.type === 'log' ? [10, 18] : [18, 34];
+      rows.forEach((a, j) => { for (let q = -6.2 + (j & 1) * 1.1; q <= 6.3; q += 2.3) {
+        const z = r.gate + a + rng() * 1.5, x = r.cx(z) + q / r.cosT(z), v = rng();
+        obstacles.push({ x, z, y: H0(x, z), r: 0.85 + v * 0.35, h: 1 + v * 0.6, kind: 'rock' });
+      } });
+    }
+    // icicles: they hang from the roof of a cave until the player comes near
+    const icicles = [];
+    for (const c of caves) for (let z = c.z0 + 30; z < c.z1 - 14; z += (17 + rng() * 12) / (0.6 + 0.4 * diff.obstacles)) {
+      const v = rng();
+      for (let n = 0; n < 4; n++) if (put('icicle', z, (rng() * 2 - 1) * (w(z) - 1), 0.95 + v * 0.35, 2.6 + v, 2)) {
+        const o = obstacles[obstacles.length - 1];
+        o.ground = o.y; o.top = baseY(z) + caveArch(z, d(o.x, z)) + 0.4; o.len = 4.2 + v * 2.2; o.lead = 0.95 + rng() * 0.75;
+        icicles.push(o); break;
+      }
+    }
+    // back to how it was at the start of a run: glass whole, icicles up
+    function resetProps() {
+      for (const o of icicles) { o.y = -1e9; o.state = 0; o.t = 0; o.v = 0; o.tip = o.top - o.len; }
+      for (const r of routes) for (const g of r.glass) g.broken = false;
+      if (props) props.reset();
+    }
+    let props = null;
+    // Shake, fall and stick in the snow. hit(o, 'crack' | 'land' | 'rider') tells the race what happened.
+    function stepIcicles(dt, p, hit) {
+      const near = p.pos.z + 75, v = Math.max(9, p.vel.z);
+      for (let i = 0; i < icicles.length; i++) {
+        const o = icicles[i]; if (o.state === 3 || o.z > near) continue;
+        if (o.state === 0) { if ((o.z - p.pos.z) / v < o.lead + 0.35) { o.state = 1; o.t = 0; hit(o, 'crack'); } continue; }
+        o.t += dt;
+        if (o.state === 1) { if (o.t > 0.35) o.state = 2; continue; }
+        o.v += 26 * dt; o.tip -= o.v * dt;
+        const dx = p.pos.x - o.x, dz = p.pos.z - o.z, r = o.r + 0.3;
+        if (dx * dx + dz * dz < r * r && o.tip < p.pos.y + 1.7 && o.tip + o.len > p.pos.y) hit(o, 'rider');
+        if (o.tip <= o.ground - 0.5) { o.tip = o.ground - 0.5; o.state = 3; o.y = o.ground; hit(o, 'land'); }
       }
     }
     obstacles.sort((p, q) => p.z - q.z);
@@ -3287,11 +3452,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     const mottle = (x, z) => 0.5 + 0.5 * Math.sin(x * 0.17 + p3) * Math.sin(z * 0.11 + p4);
 
+    const cCave = col(theme.shade).lerp(col(theme.rock), 0.35);
     function pisteColor(q, x, z) { // q = |d|/w
-      return tmp.copy(cSnow).lerp(cShade, 0.1 * mottle(x, z) + 0.35 * smooth(0.8, 1, q));
+      tmp.copy(cSnow).lerp(cShade, 0.1 * mottle(x, z) + 0.35 * smooth(0.8, 1, q));
+      if (map.ice) tmp.lerp(cShade, 0.3 * smooth(0.55, 0.95, 0.5 + 0.5 * Math.sin(x * 0.31 + p2) * Math.sin(z * 0.047 + p5))); // sheets of blue ice
+      if (caves.length) tmp.lerp(cCave, 0.55 * caveK(z));
+      return tmp;
     }
     function offColor(a, x, z, side) {
       const lm = lim(z, side);
+      if (rN && inRoute(x, z, 0.5)) return tmp.copy(cSnow).lerp(cShade, 0.14 + 0.14 * mottle(x, z));
       let shade = 0.42 + 0.2 * mottle(x, z) + 0.2 * smooth(lm, 90, a);
       if (isCity) shade = 0.35 + 0.2 * mottle(x, z) + 0.4 * smooth(6, 60, a);
       tmp.copy(cSnow).lerp(cShade, shade);
@@ -3304,6 +3474,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const rock = smooth(0.8, 0.62, nn.y) * smooth(lm - 3, lm + 5, a);
         if (rock > 0) tmp.lerp(cRock, rock * 0.85);
         tmp.lerp(cGround, 0.35 * smooth(50, 200, a));
+        if (caves.length) tmp.lerp(cCave, 0.55 * caveK(z));
       }
       return tmp;
     }
@@ -3343,7 +3514,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       };
       group.add(m); chunks.push(c);
     }
-    const pisteIdx = stripIndex([inner.length]), offIdx = stripIndex([cols.length, cols.length]);
+    const pisteIdx = stripIndex([inner.length]), offIdx = {};
+    const dense = [0, 1.2, 2.8, 4.6]; for (let a = 6.6; a < 122; a += 2.4) dense.push(a); dense.push(140, 230);
+    const colsAt = (zs, side) => (routes.some(r => r.side === side && r.z1 > zs && r.z0 < zs + CH) ? dense : cols);
+    // where a dense part meets a plain one the shared row follows the plain columns, so there is no crack
+    const plainY = (z, side, a) => { let i = 0; while (i < cols.length - 2 && cols[i + 1] < a) i++; const q = b => H0(toX(z, side * (w(z) + b)), z); return lerp(q(cols[i]), q(cols[i + 1]), (a - cols[i]) / (cols[i + 1] - cols[i])); };
     function strip(zs, nv, index, material, fill) {
       const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), U = new Float32Array(nv * 2);
       let k = 0;
@@ -3375,11 +3550,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
         }
       });
-      strip(zs, (ROWS + 1) * cols.length * 2, offIdx, offMat, vert => {
+      const cR = colsAt(zs, -1), cL = colsAt(zs, 1), key = cR.length + '-' + cL.length;
+      strip(zs, (ROWS + 1) * (cR.length + cL.length), offIdx[key] || (offIdx[key] = stripIndex([cR.length, cL.length])), offMat, vert => {
         for (const side of [-1, 1]) for (let r = 0; r <= ROWS; r++) {
-          const z = zs + r * ROW, wd = w(z);
-          for (let c = 0; c < cols.length; c++) {
-            const a = cols[side < 0 ? cols.length - 1 - c : c], x = toX(z, side * (wd + a)), y = H0(x, z);
+          const z = zs + r * ROW, wd = w(z), cs = side < 0 ? cR : cL;
+          const seam = cs === dense && (r === 0 && colsAt(zs - CH, side) !== dense || r === ROWS && colsAt(zs + CH, side) !== dense);
+          for (let c = 0; c < cs.length; c++) {
+            const a = cs[side < 0 ? cs.length - 1 - c : c], x = toX(z, side * (wd + a)), y = seam ? plainY(z, side, a) : H0(x, z);
             normal0(x, z);
             vert(x, y, z, offColor(a, x, z, side), x / 14, (z - Z0) / 12.8);
           }
@@ -3400,11 +3577,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       m.onBeforeRender = () => { drawn = true; setRange(g, f.a, f.n); };
       group.add(m); features.push(f);
     };
-    if (kN) {
+    for (const plain of [false, true]) {
+      if (!allK.some(k => !!k.snow === plain)) continue;
       const P = [], N = [], C = [], U = [], I = [], parts = [], white = col(0xffffff), dark = col(0x51606e), no = { x: 0, y: 1, z: 0 };
       const push = (x, y, z, n, c, u, v) => { P.push(x, y, z); N.push(n.x, n.y, n.z); C.push(c.r, c.g, c.b); U.push(u, v); return P.length / 3 - 1; };
       for (let i = 0; i < kN; i++) {
-        const k = kickers[i], edge = k.rail ? 0.5 : 1.3, iw = k.hw - edge;
+        const k = allK[i]; if (!!k.snow !== plain) continue;
+        const edge = k.rail ? 0.5 : 1.3, iw = k.hw - edge;
         const ac = [-k.hw, -k.hw + edge * 0.33, -k.hw + edge * 0.66, -iw, -iw * 0.5, 0, iw * 0.5, iw, k.hw - edge * 0.66, k.hw - edge * 0.33, k.hw];
         const nz = Math.round(k.len / 1), nc = ac.length;
         const pos = (al, a, lift) => {
@@ -3420,7 +3599,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             const s0 = pos(al, Math.max(a - e, -k.hw), 0), s1 = pos(al, Math.min(a + e, k.hw), 0);
             const v1 = GeoBuilder._v.set(q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]);
             const nrm = v1.cross(new THREE.Vector3(s1[0] - s0[0], s1[1] - s0[1], s1[2] - s0[2])).normalize();
-            push(p[0], p[1], p[2], nrm, white, clamp(0.5 - a / (2 * k.hw), 0.01, 0.99), clamp(r / nz, 0.004, 0.996));
+            if (plain) push(p[0], p[1], p[2], nrm, pisteColor(0, p[0], p[2]), a / 14, p[2] / 12.8); else push(p[0], p[1], p[2], nrm, white, clamp(0.5 - a / (2 * k.hw), 0.01, 0.99), clamp(r / nz, 0.004, 0.996));
           }
         }
         for (let r = 0; r < nz; r++) for (let c = 0; c < nc - 1; c++) {
@@ -3432,12 +3611,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const f = P.length / 3;
         for (const a of ac) {
           const p = pos(-1e-6, a, 0.035), g = H0(p[0], p[2]) - 0.1;
-          push(p[0], p[1], p[2], no, dark, 0.5, 0.86); push(p[0], g, p[2], no, dark, 0.5, 0.86);
+          push(p[0], p[1], p[2], no, plain ? cShade : dark, 0.5, 0.86); push(p[0], g, p[2], no, plain ? cShade : dark, 0.5, 0.86);
         }
         for (let c = 0; c < nc - 1; c++) { const a = f + c * 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
         parts.push([k.z - k.len, k.z, i0, I.length - i0]);
         // marker flags at the lip so the jump reads from far away
-        if (!k.rail) jobs.push([k.z - 3, k.z + 3, solid => { for (const sd of [-1, 1]) {
+        if (!k.rail && !plain) jobs.push([k.z - 3, k.z + 3, solid => { for (const sd of [-1, 1]) {
           const p = pos(-0.2, sd * (k.hw + 0.35), 0), ph2 = k.big ? 4.6 : 3.4;
           solid.add(box, M.makeRotationY(k.th).scale(new THREE.Vector3(0.1, ph2, 0.1)).setPosition(p[0], p[1] + ph2 / 2, p[2]), 0xf4f8fa);
           for (let q = 0; q < 3; q++) {
@@ -3452,7 +3631,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
       g.setIndex(I);
-      feature(g, mat(kickerTex(orange)), 'kickers', parts);
+      feature(g, plain ? offMat : mat(kickerTex(orange)), plain ? 'hills' : 'kickers', parts);
     }
 
     // rails: striped metal bar on posts
@@ -3510,12 +3689,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       group.clear();
     }
 
-    return {
+    resetProps();
+    const world = {
       map, diff, length, group, cx, curve, cosT, w, lim, H0, H, normal, d, toX,
       kickers, rails, railX, railY, obstacles, near, avalancheZ, rng, update, dispose,
       // extras beyond the contract
-      lane, flats, baseY, sideL: z => at(z, 6), sideR: z => at(z, 7), routes: []   // routes: shortcuts, each {z0, z1, cx(z), w(z)}
+      lane, flats, baseY, sideL: z => at(z, 6), sideR: z => at(z, 7), 
+      routes, caves, caveArch, caveR, caveK, caveAt, inRoute, roof, icicles, allRails, resetProps, stepIcicles, set props(v) { props = v; }
     };
+    // What a rider on a shortcut sees as the course: same mountain, different middle and edges
+    for (const r of routes) {
+      const v = r.view = Object.create(world);
+      const put = o => { for (const k in o) Object.defineProperty(v, k, { value: o[k], enumerable: true }); };
+      put({ route: r, main: world, cx: r.cx, curve: r.curve, cosT: r.cosT, w: r.w, lim: r.lim, lane: () => 0, kickers: r.kickers, rails: r.rails,
+        d: (x, z) => (x - r.cx(z)) * r.cosT(z), toX: (z, dd) => r.cx(z) + dd / r.cosT(z) });
+    }
+    return world;
   }
 
   buildWorld.inView = boxInView; // shared with scenery.js
@@ -5527,6 +5716,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
 
     reset(z, d) {
+      if (this.world.main) this.world = this.world.main;
       const w = this.world, p = this.pos;
       p.z = z; p.x = w.toX(z, d || 0); p.y = w.H(p.x, p.z);
       this.vel.x = this.vel.y = this.vel.z = 0;
@@ -5566,6 +5756,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     sub(dt, inp) {
       const z0 = this.pos.z;
+      if (!this.isAI && this.world.routes.length) this.track();
       let steer = num(inp.steer, -1, 1), pitch = num(inp.pitch, -1, 1), tuck = num(inp.tuck, 0, 1), brake = num(inp.brake, 0, 1);
       let jump = !!inp.jump, boost = !!inp.boost, grab = GRABS[inp.grab] ? inp.grab : null;
       if (this.finished) { steer *= 0.5; pitch = 0; tuck = 0; brake = 1; jump = false; boost = false; grab = null; }
@@ -5606,7 +5797,35 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           this.emit('finish', { time: this.time });
         }
       }
+      if (this.world.route) this.smash(z0);
       this.pose(dt, steer);
+    }
+
+    // Shortcuts: while the rider is on one, `world` is a view of the mountain with the shortcut as the course,
+    // so steering help, walls, rails and the camera all follow it.
+    track() {
+      const p = this.pos, z = p.z, now = this.world;
+      if (now.route) {
+        const r = now.route, m = now.main, on = Math.abs(m.d(p.x, z)) - m.w(z);
+        if (z >= r.z1 || on < (z < r.gate ? -0.3 : -1)) this.world = m;
+        else if (!r.found && z > r.gate + 6 && this.state !== 'crash') { r.found = true; this.emit('route', { route: r }); }
+        return;
+      }
+      for (let i = 0; i < now.routes.length; i++) {
+        const r = now.routes[i];
+        if (z > r.z0 + 12 && z < r.gate && Math.abs(now.d(p.x, z)) > now.w(z) + 0.3 && Math.abs(r.view.d(p.x, z)) < r.half + 2) { this.world = r.view; return; }
+      }
+    }
+    smash(z0) {
+      const gl = this.world.route.glass;
+      for (let i = 0; i < gl.length; i++) if (!gl[i].broken && z0 < gl[i].z && this.pos.z >= gl[i].z) { gl[i].broken = true; this.emit('smash', { pane: gl[i] }); }
+    }
+
+    // Let go of the helicopter: a short push off the skid, then it is a long way down
+    drop() {
+      const v = this.vel;
+      this.th = 0; v.x = 0; v.y = 2.5; v.z = 11;
+      this.popped = true; this.leave(false); this.popped = true; this.pitchArmed = this.steerArmed = true;
     }
 
     // Something produced a NaN (should never happen): put the rider back on the snow and carry on.
@@ -6003,6 +6222,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (!this.finished) this.railMagnet(dt);
 
       p.x += v.x * dt; p.z += v.z * dt; p.y += (vy0 + v.y) * 0.5 * dt;
+      const top = w.roof(p.x, p.z) - 1.9;
+      if (p.y > top) { p.y = Math.max(w.H(p.x, p.z), p.y - Math.max(0.3 * dt * this.speed, (p.y - top) * damp(9, dt))); if (v.y > 0) v.y *= 1 - damp(9, dt); this.landCheck = 0; }
       this.obstacles(dt);
       this.walls(dt);
       if (this.state === 'crash') { p.y = Math.max(p.y, w.H(p.x, p.z)); return; }
@@ -6100,7 +6321,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const yAt = p.y + v.y * t - 0.5 * G * t * t;
         if (yAt < y - 0.7 || yAt > y + 5) continue;
         const dx = w.railX(r, z) - (p.x + (v.x - (w.railX(r, z + 1) - w.railX(r, z)) * v.z) * t);
-        if (Math.abs(dx) > 2.2 + 0.6 * this.diff.assist) continue;
+        if (Math.abs(dx) > 2.2 + 0.6 * this.diff.assist + (r.wide ? 1.5 : 0)) continue;
         const slope = (w.railX(r, z + 1) - w.railX(r, z)) * v.z;
         v.x += (slope + clamp(dx * 5, -5, 5) - v.x) * damp(5, dt);
         return;
@@ -6116,7 +6337,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const y = w.railY(r, p.z), dy = p.y - y;
         if (dy > 0.25 || dy < -0.7) continue;
         const slope = (w.railY(r, p.z + 1) - y) * v.z;
-        if (v.y > slope + 1.5 || Math.abs(p.x - w.railX(r, p.z)) > 1.15 + 0.25 * this.diff.assist + 0.05 * this.stats.balance) continue;
+        if (v.y > slope + 1.5 || Math.abs(p.x - w.railX(r, p.z)) > (r.wide ? 1.9 : 1.15) + 0.25 * this.diff.assist + 0.05 * this.stats.balance) continue;
         const half = Math.round(this.spin / PI);
         if (Math.abs(this.flip - Math.round(this.flip / TAU) * TAU) > 1.3 * this.diff.crash) return false;
         this.scoreAir('ok', half);
@@ -6135,7 +6356,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (let i = 0; i < rs.length; i++) {
         const r = rs[i];
         if (p.z < r.z0 - 0.6 || p.z > r.z0 + 1.2) continue;
-        if (Math.abs(p.x - w.railX(r, p.z)) < 0.75 + 0.2 * this.diff.assist && w.railY(r, r.z0) - p.y < 1.7) {
+        if (Math.abs(p.x - w.railX(r, p.z)) < (r.wide || 0.75) + 0.2 * this.diff.assist && w.railY(r, r.z0) - p.y < 1.7) {
           this.railSlide = false; this.startGrind(r);
           return;
         }
@@ -6164,7 +6385,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       v.x = s * sx / len; v.y = s * sy / len; v.z = s / len;
       p.z += v.z * dt;
       const k = damp(16, dt);
-      p.x += v.x * dt; p.x += (w.railX(r, p.z) - p.x) * k;
+      p.x += v.x * dt; p.x += (w.railX(r, p.z) - p.x) * (r.wide ? damp(5 + this.railT * 30, dt) : k);
       p.y += v.y * dt; p.y += (w.railY(r, p.z) - p.y) * damp(22, dt);
       const h = w.H(p.x, p.z); if (p.y < h) p.y = h;
       this.th = wrap(this.th + wrap(Math.atan(sx) - this.th) * damp(12, dt));
@@ -8793,7 +9014,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       need = Math.max(need, world.H(x + r.vel.x * 0.15, z + r.vel.z * 0.15) + 1.1 - y);
       const lift = Math.max(0, this.lift.ease(need, need > this.lift.x ? 16 : 4, dt));
       if (this.fresh) this.lift.set(Math.max(0, need));
-      y = Math.max(y + lift, world.H(x, z) + 0.75);
+      y = Math.max(Math.min(y + lift, world.roof(x, z) - 0.5), world.H(x, z) + 0.75);
 
       // Pitch: aim at the snow ahead, but always keep the rider inside a band of the frame.
       const half = fov * Math.PI / 360, flat = Math.hypot(ax - x, az - z);
@@ -8897,6 +9118,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // 11 bytes per sample at 10Hz, stored as base64: about 15KB for a run.
   const STATES = ['ground', 'air', 'grind', 'crash', 'finish'];
   const GRABS = [null, 'x', 'y', 'b'];
+  const ghostScale = len => (len > 3100 ? 14 : 20);              // steps per metre: long slopes need coarser ones to fit in 16 bits
   const angle8 = a => Math.round(wrap(a) / Math.PI * 127);
   const Ghost = {
     valid(g) {
@@ -8905,13 +9127,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         CHARS.some(c => c.id === g.char) && BOARDS.some(b => b.id === g.board);
     },
     Recorder: class {
-      constructor() { this.bytes = []; this.n = 0; this.next = 0; }
+      constructor(len) { this.bytes = []; this.n = 0; this.next = 0; this.k = ghostScale(len); }
       sample(time, r) {
         while (time >= this.next && this.n < GHOST_MAX) { this.push(r); this.next += GHOST_RATE; }
       }
       push(r) {
         const u16 = v => { v = Math.round(v) & 0xffff; this.bytes.push(v & 255, v >> 8); };
-        u16(clamp(r.pos.x * 20, -32768, 32767)); u16(clamp(r.pos.y * 20, -32768, 32767)); u16(clamp(r.pos.z * 20, 0, 65535));
+        const k = this.k;
+        u16(clamp(r.pos.x * k, -32768, 32767)); u16(clamp(r.pos.y * k, -32768, 32767)); u16(clamp(r.pos.z * k, 0, 65535));
         this.bytes.push(angle8(r.th) & 255, angle8(r.spin) & 255, angle8(r.flip) & 255);
         this.bytes.push((Math.round((clamp(r.lean, -1, 1) + 1) * 7.5) & 15) | (Math.round(clamp01(Math.max(r.crouch, r.tuck)) * 15) << 4));
         this.bytes.push(Math.max(0, STATES.indexOf(r.state)) | (Math.max(0, GRABS.indexOf(r.grab)) << 3) | (r.boosting ? 32 : 0));
@@ -8930,7 +9153,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.b = new Uint8Array(s.length);
         for (let i = 0; i < s.length; i++) this.b[i] = s.charCodeAt(i);
         this.n = Math.floor(s.length / GHOST_BYTES);
-        this.world = world; this.time = g.t;
+        this.world = world; this.time = g.t; this.k = ghostScale(g.len);
         this.a = {}; this.c = {}; this.nrm = { x: 0, y: 1, z: 0 };
         this.pos = { x: 0, y: 0, z: 0 }; this.vel = { x: 0, y: 0, z: 0 }; this.up = { x: 0, y: 1, z: 0 };
         Object.assign(this, { th: 0, speed: 0, state: 'ground', stateT: 0, airT: 0, spin: 0, flip: 0, lean: 0, crouch: 0, tuck: 0, brake: 0, grab: null, grabT: 0,
@@ -8941,7 +9164,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const b = this.b, p = clamp(i, 0, this.n - 1) * GHOST_BYTES;
         const i16 = q => { const v = b[q] | (b[q + 1] << 8); return v > 32767 ? v - 65536 : v; };
         const i8 = q => (b[q] > 127 ? b[q] - 256 : b[q]) / 127 * Math.PI;
-        o.x = i16(p) / 20; o.y = i16(p + 2) / 20; o.z = (b[p + 4] | (b[p + 5] << 8)) / 20;
+        const k = this.k; o.x = i16(p) / k; o.y = i16(p + 2) / k; o.z = (b[p + 4] | (b[p + 5] << 8)) / k;
         o.th = i8(p + 6); o.spin = i8(p + 7); o.flip = i8(p + 8);
         o.lean = (b[p + 9] & 15) / 7.5 - 1; o.crouch = (b[p + 9] >> 4) / 15;
         o.state = STATES[b[p + 10] & 7] || 'ground'; o.grab = GRABS[(b[p + 10] >> 3) & 3]; o.boost = !!(b[p + 10] & 32);
@@ -9128,7 +9351,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.rivalModel = new RiderModel(rc, rb, { ghost: false }); this.scene.add(this.rivalModel.root);
       }
       if (c.mode === 'time') {
-        this.recorder = new Ghost.Recorder();
+        this.recorder = new Ghost.Recorder(w.length);
         const g = Save.ghosts[this.key];
         if (g && Math.abs(g.len - w.length) < 2) {
           this.ghost = new Ghost.Player(g, w);
@@ -9404,7 +9627,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     look(dt) {
       if (this.phase === 'intro') this.introCam(this.phaseT);
       else if (this.phase === 'finish' || this.phase === 'done') this.finishCam(dt);
-      else this.chase.update(this.player, this.world, dt, !!Input.lookBack && this.phase === 'race');
+      else this.chase.update(this.player, this.player.world, dt, !!Input.lookBack && this.phase === 'race');
     }
     // Pushes the simulation state into models, particles, sky and sound.
     sync(dt) {
