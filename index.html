@@ -3518,6 +3518,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (let n = 0; n < 4; n++) if (put('icicle', z, (rng() * 2 - 1) * (w(z) - 1), 0.95 + v * 0.35, 2.6 + v, 2)) {
         const o = obstacles[obstacles.length - 1];
         o.ground = o.y; o.top = baseY(z) + caveArch(z, d(o.x, z)) + 0.4; o.len = 4.2 + v * 2.2; o.lead = 0.95 + rng() * 0.75;
+        if (icicles.length & 1) o.lead = Math.sqrt(Math.max(1, o.top - o.len - o.ground - 0.9) / 13);     // every other one comes down right as the rider gets there
         icicles.push(o); break;
       }
     }
@@ -6682,7 +6683,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
       p.x += v.x * dt; p.z += v.z * dt; p.y += (vy0 + v.y) * 0.5 * dt;
       const top = w.roof(p.x, p.z) - 1.9;
-      if (p.y > top) { p.y = Math.max(w.H(p.x, p.z), p.y - Math.max(0.3 * dt * this.speed, (p.y - top) * damp(9, dt))); if (v.y > 0) v.y *= 1 - damp(9, dt); this.landCheck = 0; }
+      if (p.y > top) { p.y = Math.max(w.H(p.x, p.z), p.y - Math.max(0.5 * dt * this.speed, (p.y - top) * damp(18, dt))); if (v.y > 0) v.y *= 1 - damp(9, dt); this.landCheck = 0; }
       this.obstacles(dt);
       this.walls(dt);
       if (this.state === 'crash') { p.y = Math.max(p.y, w.H(p.x, p.z)); return; }
