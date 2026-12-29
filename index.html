@@ -2643,8 +2643,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (hit(A)) push('ok', 'pad');
     if (hit(B)) push('back', 'pad');
     if (hit(X) || hit(Y)) push('any', 'pad');      // only the title screen uses it
-    if (hit(LB) || hit(LT)) push('lb', 'pad');
-    if (hit(RB) || hit(RT)) push('rb', 'pad');
+    // Both triggers together are the secret way to the cheat codes. One alone works like its bumper.
+    if ((hit(LT) || hit(RT)) && down(LT) && down(RT)) push('both', 'pad');
+    else { if (hit(LT)) push('lt', 'pad'); if (hit(RT)) push('rt', 'pad'); }
+    if (hit(LB)) push('lb', 'pad');
+    if (hit(RB)) push('rb', 'pad');
     if (hit(START)) push('start', 'pad');
     const d = padDir();
     if (d !== dirHeld) { dirHeld = d; dirTimer = REPEAT_FIRST; if (d) push(d, 'pad'); }
@@ -9300,6 +9303,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const waking = performance.now() < wakeUntil; wakeUntil = 0;
     if (waking && (a === 'ok' || a === 'start')) { if (!cur) focus(focusables()[0]); else sfx('move'); return; }   // nothing was highlighted yet: show it first
     if (performance.now() < lockUntil && (a === 'ok' || a === 'start' || a === 'back')) return;
+    if (a === 'both') { if (screen === 'title' || screen === 'main') act('cheat'); return; }
+    if (a === 'lt' || a === 'rt') { if (screen === 'title') return; a = a === 'lt' ? 'lb' : 'rb'; }     // on the title a trigger waits for the other one
     if (screen === 'title') { if (a === 'ok' || a === 'start' || a === 'any' || a === 'lb' || a === 'rb') act('begin'); return; }
     if (screen === 'load' || screen === 'hud') return;
     if (a === 'up' || a === 'down' || a === 'left' || a === 'right') return move(a);
